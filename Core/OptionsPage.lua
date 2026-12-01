@@ -1547,6 +1547,68 @@ function Page:callout(text, shown)
 	end)
 end
 
+-- A note about something still being tested: an amber rule down its left, an optional badge and lead line,
+-- and an optional link to copy under its text: { label, value, icon, color }
+local NOTE = { 0.95, 0.77, 0.42 }
+function Page:testNote(str, shown, badge, lead, link)
+	local f = self:row(40)
+	local box = CreateFrame("Frame", nil, f, "BackdropTemplate")
+	box:SetPoint("TOPLEFT")
+	box:SetBackdrop({ bgFile = ns.WHITE })
+	box:SetBackdropColor(NOTE[1], NOTE[2], NOTE[3], 0.07)
+	local rule = box:CreateTexture(nil, "ARTWORK")
+	rule:SetColorTexture(NOTE[1], NOTE[2], NOTE[3], 0.8)
+	rule:SetPoint("TOPLEFT")
+	rule:SetPoint("BOTTOMLEFT")
+	rule:SetWidth(3)
+	local top = 10
+	if badge then
+		ns.OptionsArt.noteBadge(box, badge):SetPoint("TOPLEFT", 15, -top)
+		top = top + 24
+	end
+	if lead then
+		f.lead = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightMedium")
+		f.lead:SetPoint("TOPLEFT", 15, -top)
+		f.lead:SetJustifyH("LEFT")
+		f.lead:SetTextColor(1, 0.92, 0.75)
+		f.lead:SetText(lead)
+	end
+	f.text = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	f.text:SetJustifyH("LEFT")
+	f.text:SetSpacing(2)
+	f.text:SetTextColor(0.9, 0.86, 0.78)
+	f.text:SetText(str)
+	local linkRow
+	if link then
+		linkRow = CreateFrame("Frame", nil, box)
+		linkRow:SetSize(420, 24)
+		linkRow:SetPoint("TOPLEFT", f.text, "BOTTOMLEFT", 0, -10)
+		local icon = linkRow:CreateTexture(nil, "ARTWORK")
+		icon:SetSize(18, 18)
+		icon:SetPoint("LEFT", 0, 0)
+		icon:SetTexture(link[3])
+		if link[4] then icon:SetVertexColor(link[4][1], link[4][2], link[4][3]) end
+		local label = linkRow:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		label:SetPoint("LEFT", 26, 0)
+		label:SetText(link[1])
+		Page.copyBox(linkRow, link[2], 300):SetPoint("LEFT", label, "RIGHT", 16, 0)
+	end
+	local function height()
+		local h = top + f.text:GetStringHeight() + 12
+		if f.lead then h = h + f.lead:GetStringHeight() + 8 end
+		if linkRow then h = h + 34 end
+		return h
+	end
+	return self:add(f, function() return height() + 8 end, shown, function()
+		local w = math.min(self:width(), TEXT_MAX_W + 30)
+		if f.lead then f.lead:SetWidth(w - 30) end
+		f.text:SetWidth(w - 30)
+		f.text:ClearAllPoints()
+		f.text:SetPoint("TOPLEFT", 15, -(top + (f.lead and f.lead:GetStringHeight() + 8 or 0)))
+		box:SetSize(w, height())
+	end)
+end
+
 function Page:copyField(label, value, icon, color)
 	local f = self:row(30)
 	local fs = self:label(f, label)

@@ -200,15 +200,14 @@ local TEST_BUILD_NEW = {
 local function testBuild(p)
 	local version = ns.testBuild()
 	if not version then return end
-	local lead = p:text("You are using a test build (" .. version .. "). Thank you for helping me test it!")
-	lead.text:SetFontObject("GameFontHighlightMedium")
-	lead.text:SetTextColor(1, 0.92, 0.75)
-	p:text("New in this test build:")
-	for _, line in ipairs(TEST_BUILD_NEW) do p:text("- " .. line) end
-	p:text("If something doesn't work as it should, or you have feedback, please tell me on Discord. Click the link, "
-		.. "then Ctrl+C to copy.")
-	p:copyField("Discord", ns.CLASS.links.discord, OP.LINKS.discord[1], OP.LINKS.discord[2])
-	p:text("To go back to the released version, choose release versions for " .. ns.NAME .. " in your addon app.")
+	local lines = { "New in this test build:" }
+	for _, line in ipairs(TEST_BUILD_NEW) do table.insert(lines, "- " .. line) end
+	table.insert(lines, "To go back to the released version, choose release versions for " .. ns.NAME
+		.. " in your addon app.")
+	table.insert(lines, "If something doesn't work as it should, or you have feedback, please tell me on Discord.")
+	p:testNote(table.concat(lines, "\n\n"), nil, "TEST BUILD",
+		"You are using a test build (" .. version .. "). Thank you for helping me test it!",
+		{ "Discord", ns.CLASS.links.discord, OP.LINKS.discord[1], OP.LINKS.discord[2] })
 	p:add(p:row(12), 12)
 end
 
@@ -328,8 +327,8 @@ local function buildProfiles(p)
 		p:dropdown("Secondary spec", nil, names, function() return P.specProfile(2) end,
 			function(name) P.setSpecProfile(2, name) end)
 	end)
-	p:text("I haven't been able to test this yet, as I don't have a shaman with dual spec. If it doesn't work as "
-		.. "it should, please let me know on Discord (the link is on the About page).")
+	p:testNote("I haven't been able to test this yet, as I don't have a shaman with dual spec. If it doesn't work "
+		.. "as it should, please let me know on Discord (the link is on the About page).")
 	p:buttons({
 		{ "New", function()
 			if P.refusedInCombat() then return end

@@ -94,20 +94,7 @@ local function makeBadge(frameType, parent, text, edge, color)
 	return b
 end
 function OA.tagBadge(parent, text) return makeBadge("Frame", parent, text, TAG, TAG_TEXT) end
-
--- Experimental badge
-function OA.expBadge(parent, feature)
-	local b = makeBadge("Button", parent, "EXPERIMENTAL", EXP, EXP)
-	b:SetScript("OnClick", function() ns.Options.showExperimental() end)
-	b:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText("Not fully tested yet")
-		GameTooltip:AddLine("Click to see all experimental features.", 1, 1, 1)
-		GameTooltip:Show()
-	end)
-	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-	return b
-end
+function OA.noteBadge(parent, text) return makeBadge("Frame", parent, text, EXP, EXP) end
 
 -- Preview icons
 local PREVIEW_SIZE = 56
