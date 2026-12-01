@@ -360,9 +360,6 @@ local function buildProfiles(p)
 	local function perSpec() return P.perSpec() end
 	local function oneProfile() return not P.perSpec() end
 	p:header("Profile")
-	p:text("Each character uses one profile. New characters start on Default.", oneProfile)
-	p:text("Each spec uses its own profile, and the profile changes when you change spec. New characters start on "
-		.. "Default.", perSpec)
 	p:dropdown("This character", nil, names, P.currentName, P.switch, oneProfile)
 	p:dropdown("Primary spec", nil, names, function() return P.specProfile(1) end,
 		function(name) P.setSpecProfile(1, name) end, perSpec)
