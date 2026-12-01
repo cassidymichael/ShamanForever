@@ -64,9 +64,7 @@ ns.registerPart("breath", {
 	glow = true,
 	page = { warn = { title = "Under water without it",
 		on = { "Warn", "While your breath bar drains, which it never does while it's up." } },
-		own = { "sound", name = "breath", title = "Low breath", tip = "When your breath bar has 10 seconds left.",
-			badge = "Low breath sound" } },
-	experiment = "Low breath sound",
+		own = { "sound", name = "breath", title = "Low breath", tip = "When your breath bar has 10 seconds left." } },
 	preview = {
 		warning = "underwater",
 		states = { { "underwater", "Under water without it", 80 } },
@@ -77,14 +75,11 @@ ns.registerPart("breath", {
 		end,
 	},
 })
--- procSound (with proc): a sound as its aura comes, played by the engine; experimental
+-- procSound (with proc): a sound as its aura comes, played by the engine
 ns.registerPart("procSound", {
 	kind = "buff", after = "proc",
 	defaults = { active = { sound = "none" } },
-	experiment = function(def) return procName(def) .. " sound" end,
-	page = { active = function(def)
-		return { soundBadge = procName(def) .. " sound", tips = { sound = "The moment it procs." } }
-	end },
+	page = { active = { tips = { sound = "The moment it procs." } } },
 })
 -- proc: shown by Blizzard's aura container while the aura is up (noPop, noGlow: without its own)
 ns.registerPart("proc", {
@@ -601,7 +596,7 @@ for _, def in ipairs(ROWS) do
 		standInBorder = def.proc, borderHost = def.borderHost,
 		ranges = def.ranges, choices = def.charges and { count = { pos = COUNT_POS } } or nil,
 		kind = "buff", def = def, spell = def.spellKey, icon = def.icon, school = def.school, blurb = def.blurb,
-		experimental = def.experimental, styles = def.styles, swingMark = swingMarkOf(def) })
+		styles = def.styles, swingMark = swingMarkOf(def) })
 	if engineExpires(def) then B.expiring.note(def.key) end
 	if not KD.hook("buff", def, "engine") then table.insert(BUFFS, def) end
 	if def.power or def.range then CS.watchRow(def, def.proc and auraCover(def) or nil) end

@@ -81,7 +81,7 @@ E.register(KEY, { frame = f, label = Spells.name("maelstromWeapon"), defaults = 
 	styles = { uptime = { text = false, swipe = true, swipeAlpha = 0.5, swipeReverse = false, bar = false } },
 	timerCant = { bar = "It has no time bar." },
 	kind = "maelstrom", def = DEF, spell = "maelstromWeapon", icon = MW.icon, school = "air",
-	blurb = "Its stacks, with a pop and a glow at five.", experimental = "Maelstrom Weapon" })
+	blurb = "Its stacks, with a pop and a glow at five." })
 local function idleWhen() return E.idleWhen(KEY) end
 
 -- Containers sit at the text level + 5; parts are set from that, never read back

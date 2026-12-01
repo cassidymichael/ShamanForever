@@ -32,17 +32,16 @@ ns.CLASS.cooldowns = {
 		blurb = "Cooldown, and a glow while your next Nature spell is instant.",
 		auraState = { active = { title = "Primed", text = "While your next Nature spell is instant.",
 			tips = { pop = "The moment it's primed.", glow = "While it's primed." } } },
-		cd = 180, experimental = "Nature's Swiftness" },
+		cd = 180 },
 	{ key = "manatide", power = true, spellKey = "manaTide", icon = 135861, totemSlot = 3, duration = 13, school = "water",
 		blurb = "Cooldown, and time left while it's down.",
 		styles = barTimer(), timerCant = ONE_SWIPE,
 		ranOut = true, lowMana = true, cd = 300,
-		defaults = { expire = { secs = 3, glow = true, fade = false } }, experimental = "Mana Tide Totem" },
+		defaults = { expire = { secs = 3, glow = true, fade = false } } },
 	{ key = "grounding", power = true, spellKey = "grounding", icon = 136039, totemSlot = 4, duration = 45, school = "air",
 		blurb = "Cooldown, time left, and a flash when it ends early.",
 		styles = barTimer(), timerCant = ONE_SWIPE,
-		grounded = true, ranOut = true, cd = 15, defaults = { idleWhen = "offcd" },
-		experimental = "Grounding Totem" },
+		grounded = true, ranOut = true, cd = 15, defaults = { idleWhen = "offcd" } },
 	-- Rotation
 	-- Stormstrike: its debuff on your target (targetDebuff, _Target); Improved Stormstrike's buff (buffBar,
 	-- _Buffs); a glow while either is up (glowWhile, _Target)
@@ -53,45 +52,43 @@ ns.CLASS.cooldowns = {
 		defaults = { ready = { glow = true }, range = { on = true } },
 		buffBar = { buffKey = "improvedStormstrikeBuff", talentKey = "improvedStormstrike", school = "water",
 			note = "mana regen buff" },
-		glowWhile = { experimental = { "debuff", "buff" } }, choices = { glowWhile = { "none", "debuff", "buff" } },
+		glowWhile = {}, choices = { glowWhile = { "none", "debuff", "buff" } },
 		reset = { talent = "improvedStormstrike" } },
 	{ key = "riptide", power = true, spellKey = "riptide", icon = 252995, school = "water", blurb = "Cooldown.",
-		readyGlow = true, cd = 12, experimental = "Riptide" },
+		readyGlow = true, cd = 12 },
 	-- Short cooldowns: no Ready pop by default
 	{ key = "chainlightning", power = true, range = true, spellKey = "chainLightning", icon = 136015, school = "air",
-		blurb = "Cooldown.", readyGlow = true, cd = 6, defaults = { ready = { pop = false } },
-		experimental = "Chain Lightning" },
+		blurb = "Cooldown.", readyGlow = true, cd = 6, defaults = { ready = { pop = false } } },
 	-- Others
 	auraBuff({ key = "elementalmastery", spellKey = "elementalMastery", icon = 136111, auraState = { length = 15 },
-		school = "fire", cd = 180, experimental = "Lightning Mastery" }),
+		school = "fire", cd = 180 }),
 	auraBuff({ key = "farseer", spellKey = "rageOfTheFarseer", icon = 136048, auraState = { length = 25 },
-		school = "air", cd = 180, experimental = "Rage of the Farseer" }),
+		school = "air", cd = 180 }),
 	{ key = "projection", power = true, spellKey = "totemicProjection", icon = 136099, school = "spirit",
 		blurb = "Cooldown.", cd = 30, defaults = { idleWhen = "offcd" } },
 	{ key = "reincarnation", spellKey = "reincarnation", icon = 136080, school = "spirit",
 		blurb = "Cooldown, and your Ankhs when they run low.",
 		styles = { gcd = { show = false } },   -- never needs the sweep
 		reagent = 17030, noReadyPop = true, cd = 3600, pressed = false,
-		defaults = { idleAlpha = 0, idleWhen = "offcd" }, experimental = "Reincarnation" },
+		defaults = { idleAlpha = 0, idleWhen = "offcd" } },
 	-- Racials (race IDs: Orc 2, Dwarf 3, Tauren 6, Troll 8, Windshaper Skyborne 96)
 	auraBuff({ key = "bloodfury", spellKey = "bloodFury", icon = 135726, race = { 2 }, auraState = { length = 15 },
-		school = "fire", cd = 120, experimental = "Blood Fury" }),
+		school = "fire", cd = 120 }),
 	auraBuff({ key = "shattercurse", spellKey = "shatterCurse", icon = 136082, race = { 2 },
-		auraState = { length = 8 }, school = "spirit", cd = 180, experimental = "Shatter Curse" }),
+		auraState = { length = 8 }, school = "spirit", cd = 180 }),
 	auraBuff({ key = "berserking", spellKey = "berserking", icon = 135727, race = { 8 }, auraState = { length = 15 },
-		school = "fire", cd = 180, experimental = "Berserking" }),
+		school = "fire", cd = 180 }),
 	{ key = "rapidregeneration", spellKey = "rapidRegeneration", icon = 1850550, race = { 8 },
-		school = "water", blurb = "Cooldown.", readyGlow = true, cd = 180,
-		experimental = "Rapid Regeneration" },
+		school = "water", blurb = "Cooldown.", readyGlow = true, cd = 180 },
 	{ key = "warstomp", spellKey = "warStomp", icon = 132368, race = { 6 }, school = "earth",
-		blurb = "Cooldown.", readyGlow = true, cd = 120, experimental = "War Stomp" },
+		blurb = "Cooldown.", readyGlow = true, cd = 120 },
 	auraBuff({ key = "stoneform", spellKey = "stoneform", icon = 136225, race = { 3 }, auraState = { length = 8 },
 		school = "earth", cd = 180 }),
 	-- Walk on Air: cooldown only, its buff's length unknown
 	{ key = "walkonair", spellKey = "walkOnAir", icon = 132845, race = { 96 }, school = "air",
-		blurb = "Cooldown.", readyGlow = true, cd = 120, experimental = "Walk on Air" },
+		blurb = "Cooldown.", readyGlow = true, cd = 120 },
 	{ key = "skysight", spellKey = "skysight", icon = 1029587, race = { 96 }, school = "air",
-		blurb = "Cooldown.", readyGlow = true, cd = 120, experimental = "Skysight" },
+		blurb = "Cooldown.", readyGlow = true, cd = 120 },
 }
 
 for _, row in ipairs(ns.CLASS.cooldowns) do
@@ -113,7 +110,7 @@ end
 ns.CLASS.buffs = {
 	ownBuff({ key = "waterwalking", power = true, spellKey = "waterWalking", icon = 135863, school = "water",
 		reagent = 17058, duration = 600, blurb = "Time left while it's up.", styles = TEXT_TIMER,
-		defaults = { idleAlpha = 0, expire = { secs = 30 } }, experimental = "Water Walking" }),
+		defaults = { idleAlpha = 0, expire = { secs = 30 } } }),
 	ownBuff({ key = "waterbreathing", power = true, spellKey = "waterBreathing", icon = 136148, school = "water",
 		reagent = 17057, duration = 600, breath = true, blurb = "Time left while it's up. Warns under water without it.",
 		styles = TEXT_TIMER, defaults = { idleAlpha = 0, expire = { secs = 30 } } }),
@@ -126,16 +123,16 @@ ns.CLASS.buffs = {
 		blurb = "Shows while " .. ns.Spells.name("flurryBuff") .. " is up, with its charges.",
 		proc = true, charges = 3, swingMark = true,
 		defaults = { on = false, idleAlpha = 0, active = { pop = false, glow = false } },
-		styles = PROC_SWIPE, experimental = "Flurry" },
+		styles = PROC_SWIPE },
 	{ key = "improvedstormstrike", spellKey = "improvedStormstrike", buffKey = "improvedStormstrikeBuff",
 		icon = 237581, school = "water", blurb = "Shows while its mana regeneration is up.",
 		proc = true, defaults = { on = false, idleAlpha = 0, active = { pop = false, glow = false } },
-		styles = PROC_SWIPE, experimental = "Improved Stormstrike" },
+		styles = PROC_SWIPE },
 }
 
 -- Cures: shown while a debuff of the type they cure is on you. Picked by dispel type: a harmful
 -- aura on you can't be filtered by spell ID.
-local function cure(key, spellKey, icon, dispel, what, state, experimental)
+local function cure(key, spellKey, icon, dispel, what, state)
 	table.insert(ns.CLASS.buffs, { key = key, spellKey = spellKey, icon = icon, school = "water", power = true,
 		pressed = true, proc = true, filter = "HARMFUL", ownIcon = true,
 		candidates = function() return { includeDispelTypes = { [dispel] = true } } end,
@@ -145,7 +142,7 @@ local function cure(key, spellKey, icon, dispel, what, state, experimental)
 		popTip = "When you get one.", glowTip = "While one is on you.",
 		castNote = "Only while a " .. what .. " is on you.",
 		defaults = { idleAlpha = 0, active = { pop = true, glow = false } },
-		styles = PROC_SWIPE, experimental = experimental })
+		styles = PROC_SWIPE })
 end
-cure("curepoison", "curePoison", 136067, "Poison", "poison", "Poisoned", "Cure Poison")
-cure("curedisease", "cureDisease", 136083, "Disease", "disease", "Diseased", "Cure Disease")
+cure("curepoison", "curePoison", 136067, "Poison", "poison", "Poisoned")
+cure("curedisease", "cureDisease", 136083, "Disease", "disease", "Diseased")

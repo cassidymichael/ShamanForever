@@ -100,7 +100,7 @@ local function lockSub()
 	return acct().locked and "Move the HUD on screen" or "Done moving? Lock them"
 end
 
-local aboutExp, aboutFeedback
+local aboutFeedback
 
 local function addonVersion()
 	local getMeta = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
@@ -365,7 +365,6 @@ local function buildProfiles(p)
 		function(name) P.setSpecProfile(1, name) end, perSpec)
 	local each = p:checkbox("Use a different profile for each spec",
 		"The profile changes by itself when you change spec.", perSpec, P.setPerSpec)
-	ns.OptionsArt.expBadge(each, "A profile for each spec"):SetPoint("LEFT", each.check.Text, "RIGHT", 10, 0)
 	p:sub(each, perSpec, function()
 		p:dropdown("Secondary spec", nil, names, function() return P.specProfile(2) end,
 			function(name) P.setSpecProfile(2, name) end)
@@ -457,29 +456,6 @@ local function buildAbout(p)
 	p:text("If you'd like to support this addon, please feel free to buy me a coffee. I have spent many hours "
 		.. "working on this project (and many millions of AI tokens). Thank you!")
 	link(p, "Ko-fi", links.kofi, "kofi")
-	aboutExp = flashingHeader(p, "Experimental", "Interface\\Icons\\INV_Gizmo_02")
-	p:text("These features aren't fully tested and may not work properly. Please use the feedback options above"
-		.. " to help me out and improve the addon.")
-	for _, key in ipairs(E.KEYS) do
-		local e = E.ALL[key]
-		if e.experimental then p:experimental(e.experimental, "Elements > " .. e.label) end
-		for _, x in ipairs(e.experiments or {}) do p:experimental(x, "Elements > " .. e.label) end
-	end
-	p:experimental("Art frames", "Art frame and Group art frame styles")
-	p:experimental("A profile for each spec", "Profiles")
-	p:experimental("Pressed", "Global settings > Pressed style")
-	for _, key in ipairs(Bars.list()) do
-		local bar = Bars.get(key)
-		if bar.experimental then p:experimental(bar.experimental, bar.label) end
-		for _, x in ipairs(bar.experiments or {}) do
-			p:experimental(x[1], bar.label .. " > " .. x[2])
-		end
-	end
-	for _, l in ipairs(ns.Style.fields()) do
-		for _, e in ipairs(l.order) do
-			if e.experimental and not e.hidden then p:experimental(e.name, l.where .. " > " .. l.name) end
-		end
-	end
 	p:header("Art", nil, nil, "Interface\\Icons\\INV_Scroll_03")
 	p:text(ns.CLASS.credits .. " Corner and divider ornaments: public domain / CC0, Wikimedia Commons. "
 		.. "Link icons: Simple Icons, CC0. The Carved stone, Aged bronze and Carved wood borders: made with an AI image "
@@ -1073,18 +1049,6 @@ local function showAboutSection(which)
 	if not section then return end
 	section.page:scrollTo(section.header, function() section.page:flash(section.header) end)
 end
--- Home opened once per install, so the successor note is seen
-function OP.showSuccessorOnce()
-	if acct().successorSeen then return end
-	C_Timer.After(5, function()
-		local function show()
-			acct().successorSeen = true
-			OP.open("home")
-		end
-		if not ns.deferInCombat("successor note", show) then show() end
-	end)
-end
-function OP.showExperimental() showAboutSection(function() return aboutExp end) end
 function OP.showFeedback() showAboutSection(function() return aboutFeedback end) end
 
 function OP.openGroup(id)

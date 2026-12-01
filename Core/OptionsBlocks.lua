@@ -100,9 +100,6 @@ local function choiceRows(p, r, part, field, label, tip, shown)
 			end
 		end
 	end)
-	local f = p:row(22)
-	ns.OptionsArt.expBadge(f, S.field(part, field).name):SetPoint("LEFT", f, "LEFT", LABEL_W, 0)
-	p:add(f, 22, showWhen(function() return now().experimental end, shown))
 	return now, row
 end
 
@@ -205,9 +202,6 @@ local function frameRows(p, owner, part, after, opts)
 	opts = opts or {}
 	local S, FR = ns.Style, ns.Frames
 	local shown = opts.shown
-	local wip = p:row(22)
-	ns.OptionsArt.expBadge(wip, "Art frames"):SetPoint("LEFT", wip, "LEFT", LABEL_W, 0)
-	p:add(wip, 22, shown)
 	local r = styleRows(p, owner, part, after)
 	if owner ~= nil then followRow(p, owner, part, after, nil, shown) end
 	local own = showWhen(r.own, shown)
@@ -279,9 +273,6 @@ local function frameRows(p, owner, part, after, opts)
 		for _, e in ipairs(offered(showAll)) do table.insert(out, { e.key, e.name }) end
 		return out
 	end, function() return look().key end, set, own, 190, menu)
-	local exp = p:row(22)
-	ns.OptionsArt.expBadge(exp, fields.name):SetPoint("LEFT", exp, "LEFT", LABEL_W, 0)
-	p:add(exp, 22, showWhen(function() return look().experimental end, own))
 	p:sub(styleRow, nil, function()
 		p:checkbox("Show all styles", "Also styles made for something else.", function() return showAll end,
 			function(v) showAll = v; OP.refresh() end, function() return #offered(true) > #offered(false) end)
@@ -1154,13 +1145,6 @@ local function readyBlock(p, owner, opts)
 	soundRow(p, s, "ready", "Sound", "The moment it comes off cooldown.")
 end
 
--- An experimental badge under the row just added (feature: its name in About's list)
-local function badgeRow(p, feature)
-	local f = p:row(22)
-	ns.OptionsArt.expBadge(f, feature):SetPoint("LEFT", f, "LEFT", LABEL_W, 0)
-	p:add(f, 22)
-end
-
 -- The rows of a word by an icon (W.styleWord's settings, declared by W.WORD)
 local function wordRows(p, key, shown)
 	local posGet, posSet = eopt(p, key, "wordPos")
@@ -1180,7 +1164,6 @@ local function resetBlock(p, def)
 	local s = store(p, owner)
 	if not s.has("reset") then return end
 	p:header("Reset")
-	badgeRow(p, "Reset")
 	p:text("When its cooldown ends early.")
 	local talent = ns.Spells.name(def.reset.talent)
 	p:text("Needs " .. talent .. ".", showWhen(function() return not def.resetKnown end))
@@ -1199,14 +1182,12 @@ end
 K.resetBlock = resetBlock
 
 -- active: opts.title, text, on = { label, tip } (its switch, when it has one), extra(s, p) (rows under
--- its glow), soundBadge (an experimental badge under its sound: the feature's name); shown with a text
--- even with no fields
+-- its glow); shown with a text even with no fields
 local function activeRows(p, s, opts)
 	check(p, s, "active", "pop", "Pop", tipOf(opts, "pop"))
 	check(p, s, "active", "glow", "Pulsing glow", tipOf(opts, "glow"))
 	if opts.extra then opts.extra(s, p) end
-	local sound = soundRow(p, s, "active", "Sound", tipOf(opts, "sound"))
-	if sound and opts.soundBadge then badgeRow(p, opts.soundBadge) end
+	soundRow(p, s, "active", "Sound", tipOf(opts, "sound"))
 end
 local function activeBlock(p, owner, opts)
 	local s = store(p, owner, opts.after)
@@ -1266,13 +1247,12 @@ local function expiringBlock(p, owner, opts)
 	ranOutBlock(p, owner, opts)
 end
 
--- An event whose one setting is its sound: opts.title, tip, after, badge (as soundBadge)
+-- An event whose one setting is its sound: opts.title, tip, after
 local function soundBlock(p, owner, name, opts)
 	local s = store(p, owner, opts.after)
 	if not s.has(name, "sound") then return end
 	p:header(opts.title)
 	soundRow(p, s, name, "Sound", opts.tip)
-	if opts.badge then badgeRow(p, opts.badge) end
 end
 
 -- killed: opts.title, flash = { label, tip }, noun, after
@@ -1356,12 +1336,11 @@ local function castBlocks(p, key, extras)
 end
 
 -- A setting switched on, with a number under it: b = { title, name, label, tip, sub = { name, label,
--- tip, unit }, unlearned() (Not learned under it while that says so), badge (as soundBadge), text
+-- tip, unit }, unlearned() (Not learned under it while that says so), text
 -- (help under it), waits (it takes effect only once combat ends) }
 local function toggleBlock(p, key, b)
 	p:header(b.title)
 	local on = p:checkbox(b.label, b.tip, eopt(p, key, b.name))
-	if b.badge then badgeRow(p, b.badge) end
 	if b.unlearned then p:text("Not learned yet.", showWhen(b.unlearned)) end
 	if b.text then p:text(b.text) end
 	if b.waits then p:text("Turned on in combat, it waits until combat ends.", ns.inCombat) end
@@ -1374,17 +1353,12 @@ local function toggleBlock(p, key, b)
 end
 
 -- A named setting's choice: b = { title, label, tip, name, choices ({ value, label } each), text (help
--- under it), badge = { values, name } (the experimental badge while one of those values is chosen),
+-- under it),
 -- unlearned(value) (Not learned under it while that says so), waits (as toggleBlock's) }
 local function choiceBlock(p, key, b)
 	p:header(b.title)
 	local get, set = eopt(p, key, b.name)
 	local menu = p:dropdown(b.label, b.tip, b.choices, get, set, nil, 220)
-	if b.badge then
-		local f = p:row(22)
-		ns.OptionsArt.expBadge(f, b.badge.name):SetPoint("LEFT", f, "LEFT", LABEL_W, 0)
-		p:add(f, 22, showWhen(function() return tContains(b.badge.values, get()) end))
-	end
 	if b.unlearned then
 		p:sub(menu, function() return b.unlearned(get()) end, function() p:text("Not learned yet.") end)
 	end
@@ -1451,7 +1425,7 @@ K.registerSlot("killed", function(p, def, o) K.killedBlock(p, def.key, o) end)
 K.registerSlot("cooldown", function(p, def, title) K.timerSettings(p, title, def.key, "cooldown") end, true)
 K.registerSlot("gcd", function(p, def) K.gcdBlock(p, def.key) end, true)
 K.registerSlot("uptime", function(p, def, title) K.timerSettings(p, title, def.key, "uptime") end, true)
--- An event with only a sound, drawn after the warnings: b = { "sound", name, title, tip, badge }
+-- An event with only a sound, drawn after the warnings: b = { "sound", name, title, tip }
 K.registerOwn("sound", function() end, function(p, def, b) K.soundBlock(p, def.key, b.name, b) end)
 
 -- lowMana: a pulsing glow while it's ready and your mana is under a percentage

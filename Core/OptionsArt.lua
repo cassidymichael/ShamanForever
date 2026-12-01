@@ -1,4 +1,4 @@
--- Options art: school art, element headers with live previews, the experimental badge
+-- Options art: school art, element headers with live previews, badges
 local ADDON, ns = ...
 local W = ns.Widgets
 local E, G, Bars = ns.Elements, ns.Groups, ns.Bars
@@ -417,12 +417,6 @@ function OA.buildHero(parent, key)
 		h.rule:SetPoint("TOPRIGHT", h, "TOPRIGHT", -40, -50)
 		pcall(h.rule.SetGradient, h.rule, "HORIZONTAL", CreateColor(0.85, 0.71, 0.42, 0.45), CreateColor(0.85, 0.71, 0.42, 0))
 	end
-	if e.experimental then
-		h.exp = OA.expBadge(h, e.experimental)
-		if def.stage then h.exp:SetPoint("LEFT", h.tags, "RIGHT", 12, 0)
-		else h.exp:SetPoint("BOTTOMLEFT", h.icon, "TOPLEFT", -2, 6) end
-		h.exp:SetFrameLevel(h:GetFrameLevel() + 6)
-	end
 
 	local PANEL_W, PANEL_H = def.stage and 0 or 88 + BTN_W, heroH - 14 - 24
 	local p = CreateFrame("Frame", nil, h, "BackdropTemplate")
@@ -777,21 +771,14 @@ do
 		end
 		self.text:SetText(text or "")
 		self.text:SetShown(text ~= nil)
-		for _, b in ipairs({ "exp", "tag" }) do if self[b] then self[b]:Hide() end end
+		if self.tag then self.tag:Hide() end
 		if not (text and badge) then return end
-		local b
-		if badge == true then
-			self.exp = self.exp or OA.expBadge(self.box)
-			b = self.exp
-		else
-			self.tag = self.tag or OA.tagBadge(self.box, badge)
-			self.tag.text:SetText(badge)
-			self.tag:SetWidth(self.tag.text:GetStringWidth() + 12)
-			b = self.tag
-		end
-		b:ClearAllPoints()
-		b:SetPoint("TOP", self.text, "BOTTOM", 0, -2)
-		b:Show()
+		self.tag = self.tag or OA.tagBadge(self.box, badge)
+		self.tag.text:SetText(badge)
+		self.tag:SetWidth(self.tag.text:GetStringWidth() + 12)
+		self.tag:ClearAllPoints()
+		self.tag:SetPoint("TOP", self.text, "BOTTOM", 0, -2)
+		self.tag:Show()
 	end
 
 	function Tile:point(...) self.box:ClearAllPoints(); self.box:SetPoint(...) end

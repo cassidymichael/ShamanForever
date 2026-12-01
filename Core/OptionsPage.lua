@@ -1473,7 +1473,7 @@ function Page:cards(label, tip, choices, get, set, shown)
 		b.text:SetPoint("TOP", b.icon, "BOTTOM", 0, -5)
 		b.text:SetWidth(CARD_W - 6)
 		b.text:SetText(c[2])
-		local badge = c[4] and ns.OptionsArt.expBadge(b, c[4]) or c.tag and ns.OptionsArt.tagBadge(b, c.tag)
+		local badge = c.tag and ns.OptionsArt.tagBadge(b, c.tag)
 		if badge then
 			badge:SetScale(0.8)
 			badge:SetPoint("BOTTOM", 0, 5)
@@ -1637,15 +1637,6 @@ function Page.copyBox(parent, value, width)
 	e:SetScript("OnEditFocusGained", function(box) box:HighlightText() end)
 	e:SetScript("OnEscapePressed", e.ClearFocus)
 	return e
-end
-
-function Page:experimental(name, where)
-	local f = self:row(28)
-	self:label(f, name)
-	local w = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-	w:SetPoint("LEFT", f, "LEFT", LABEL_W, 0)
-	w:SetText(where)
-	return self:add(f, 28)
 end
 
 -- Drag and drop in a list

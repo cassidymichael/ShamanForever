@@ -61,9 +61,8 @@ root:SetAllPoints(UIParent)
 -- Every element, in the order they register (TOC order)
 local ELEMENT_KEYS = {}
 -- key -> { frame, label, paint(texture), getSize(size), stack(), learned(), borderHost, shape,
--- standInBorder, defaults, effects, ownSchool(), spell, icon, school, blurb, experimental, experiments,
+-- standInBorder, defaults, effects, ownSchool(), spell, icon, school, blurb,
 -- kind, def, race }
--- experiments: the names of experimental features its parts add (_Kinds), listed in About
 -- getSize: width and height for the group's icon size (elements need not be square); borderHost:
 -- the part its border is drawn on; shape "bar": a bar, not an icon (takes only the border
 -- parts that fit a bar); paint: what stands in for it in the options and while dragging;
@@ -131,9 +130,8 @@ end
 -- combat), how a sentence names what it brings back (nil when it brings nothing back now), and what
 -- stays on screen while on until combat ends (nil when nothing does).
 -- Options: icon, school, blurb, tags() and preview (its page header: a stage, as _Kinds says); page
--- = { order, build } (titled and iconned as the bar); experimental (its name for About's list);
--- experiments = { { name, where } } (About's
--- list); ownSize() (its icon size isn't Global's); tiles = { icon, schools, border() } (its style
+-- = { order, build } (titled and iconned as the bar);
+-- ownSize() (its icon size isn't Global's); tiles = { icon, schools, border() } (its style
 -- blocks' sample tiles: their icon, the schools they show (else all), their border; none: no tiles)
 local BARS, BAR_ORDER = {}, {}
 -- The on-off toggle's header and the bars' whileOff entries (below)

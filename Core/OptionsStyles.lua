@@ -370,7 +370,6 @@ end
 -- opts: keep(e) (offer only these), stage(e, s) (a cell's width and stage height)
 local function flowSection(p, part, field, opts)
 	opts = opts or {}
-	local list = S.field(part, field)
 	local listed = {}
 	for _, section in ipairs(S.sections(part, field)) do
 		local kept = {}
@@ -394,7 +393,7 @@ local function flowSection(p, part, field, opts)
 				if on then
 					local cw, stageH = s + 44, math.floor(s * 1.5 + 0.5)
 					if opts.stage then cw, stageH = opts.stage(c.entry, s) end
-					local ch = stageH + 30 + (g.badged and 18 or 0)
+					local ch = stageH + 30
 					if x > 0 and x + cw > w then x, y, rowH = 0, y + rowH + GAP, 0 end
 					rowH = math.max(rowH, ch)
 					c.stageH = stageH
@@ -430,11 +429,6 @@ local function flowSection(p, part, field, opts)
 				c.text:SetMaxLines(2)
 				c.text:SetText(e.name)
 				if sc then c.label = function(light) return e.name .. ": " .. schoolText(sc, light) end end
-				if e.experimental then
-					c.badge = OA.expBadge(c.frame, list.name)
-					c.badge:SetPoint("TOP", c.text, "BOTTOM", 0, -2)
-					g.badged = true
-				end
 				table.insert(g.cells, c)
 				table.insert(sec.cells, c)
 			end
@@ -534,7 +528,7 @@ local link = Page.goLink
 
 local function popGrid(p)
 	local bursts, motions = S.offered("pop", "burst"), S.offered("pop", "motion")
-	local burstList, motionList = S.field("pop", "burst"), S.field("pop", "motion")
+	local burstList = S.field("pop", "burst")
 	local groupName = {}
 	for _, g in ipairs(burstList.groups or {}) do groupName[g[1]] = g[2] end
 	local rows, cols = {}, {}
@@ -542,22 +536,16 @@ local function popGrid(p)
 		local s = size()
 		local pitch = math.floor(math.min(math.max((w - ROW_HEAD_W) / #motions, s * 1.3), s * 1.8))
 		local headH = 34
-		for _, col in ipairs(cols) do if col.badge then headH = 52 end end
 		for j, col in ipairs(cols) do
 			col.text:SetWidth(pitch - 4)
 			col.text:ClearAllPoints()
 			col.text:SetPoint("BOTTOM", sec.box, "TOPLEFT", ROW_HEAD_W + (j - 0.5) * pitch, -(headH - 4))
-			if col.badge then
-				col.badge:ClearAllPoints()
-				col.badge:SetPoint("BOTTOM", col.text, "TOP", 0, 2)
-			end
 		end
 		local i = 0
 		for _, row in ipairs(rows) do
 			local on = row.shown()
 			row.text:SetShown(on)
 			row.play:SetShown(on)
-			if row.badge then row.badge:SetShown(on) end
 			for _, c in ipairs(row.cells) do c.frame:SetShown(on) end
 			if on then i = i + 1 end
 			local y = headH + (i - 1) * pitch
@@ -578,7 +566,6 @@ local function popGrid(p)
 		local col = { text = sec.box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall") }
 		col.text:SetMaxLines(2)
 		col.text:SetText(m.name)
-		if m.experimental then col.badge = OA.expBadge(sec.box, motionList.name) end
 		table.insert(cols, col)
 	end
 	local function flashName() return S.choice("pop", "flash", view.flash).name end
@@ -591,10 +578,6 @@ local function popGrid(p)
 		local group = groupName[b.group]
 		local sub = sc and schoolText(sc) or group and ("|cff9a9aa0" .. group .. "|r")
 		row.text:SetText(b.name .. (sub and ("\n" .. sub) or ""))
-		if b.experimental then
-			row.badge = OA.expBadge(sec.box, burstList.name)
-			row.badge:SetPoint("TOPLEFT", row.text, "BOTTOMLEFT", 0, -2)
-		end
 		for _, m in ipairs(motions) do
 			local c = newCell(sec.box, "pop",
 				function()
@@ -758,10 +741,7 @@ local function settingsNote(p, text, part)
 	p:add(noteRow(p, text, part), 22)
 end
 
-local function artHeader(p, text)
-	local f = p:header(text)
-	OA.expBadge(f, "Art frames"):SetPoint("LEFT", f.text, "RIGHT", 10, 0)
-end
+local function artHeader(p, text) p:header(text) end
 
 -- Glows that differ by school are left out
 local function notSchooled(e) return not e.bySchool end

@@ -273,7 +273,7 @@ local function debuffsLayout()
 	end
 end
 
--- Cooldown rows with glowWhile = { experimental (the values badged) } and targetDebuff: a pulsing glow
+-- Cooldown rows with glowWhile = {} and targetDebuff: a pulsing glow
 -- while one chosen aura is up, its debuff on your target or its buffBar buff on you. Both are secret
 -- in combat, so each is a clip look: a sensor of Blizzard's container lighting a glow of ours, made
 -- the first time it is chosen. One at a time, none by default.
@@ -352,11 +352,9 @@ ns.registerPart("glowWhile", {
 			{ "debuff", "Your " .. Spells.name(def.spellKey) .. " is on your target" } }
 		local buff = def.buffBar and Spells.name(def.buffBar.buffKey)
 		if buff then table.insert(choices, { "buff", buff .. " is up" }) end
-		local exp = def.glowWhile.experimental
 		return { "choice", name = "glowWhile", title = "Pulsing glow", label = "Glow while", choices = choices,
 			text = "The same glow as Ready's: either lights it.",
-			unlearned = function(v) return v == "buff" and not ns.Buffs.buffBarLearned(def) end,
-			badge = exp and { values = exp, name = "Pulsing glow while" } or nil }
+			unlearned = function(v) return v == "buff" and not ns.Buffs.buffBarLearned(def) end }
 	end },
 	preview = {
 		render = function(ic, st, def)

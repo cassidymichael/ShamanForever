@@ -269,7 +269,7 @@ function Ex:wear(spec)
 	self.spec = spec
 	for _, part in ipairs(OWN_PARTS) do
 		local st = baseOf(spec.el, part)
-		-- An art frame only where a slide names one: they're experimental, badged where shown
+		-- An art frame only where a slide names one
 		if part == "frame" then st.look = "none" end
 		for k, v in pairs(spec[part] or {}) do st[k] = type(v) == "table" and CopyTable(v) or v end
 		setOwn(self.owner, part, st)

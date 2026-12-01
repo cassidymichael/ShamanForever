@@ -5,7 +5,6 @@ local Bars = ns.Bars
 
 local K, Page, OA = ns.Options.kit, ns.Page, ns.OptionsArt
 local showWhen, setTip = Page.showWhen, Page.setTip
-local LABEL_W = Page.LABEL_W
 local pct, times, int, px = Page.pct, Page.times, Page.int, Page.px
 
 local MAX_WARN_ROWS = 32
@@ -528,9 +527,6 @@ local function build(p)
 	end)
 
 	p:header("Totem sets")
-	local setsRow = p:row(22)
-	ns.OptionsArt.expBadge(setsRow, "Totem sets"):SetPoint("LEFT", setsRow, "LEFT", LABEL_W, 0)
-	p:add(setsRow, 22)
 	p:text("Each Call drops its own set of four totems. The bar uses one set at a time: its slots, "
 		.. "picks, Call button and keys.")
 	ns.TotemSetsPage.build(p)
@@ -578,15 +574,6 @@ local function build(p)
 	p.gate = TB.barOn
 	p:header("Out of range")
 	p:text("Shows when you're out of range of your totems that buff you.")
-	local untested = TB.range.untested()
-	if #untested > 0 then
-		local expRange = p:row(22)
-		local names = expRange:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-		names:SetPoint("LEFT", 4, 0)
-		names:SetText(table.concat(untested, ", "))
-		ns.OptionsArt.expBadge(expRange, "Out of range"):SetPoint("LEFT", names, "RIGHT", 10, 0)
-		p:add(expRange, 22)
-	end
 	local range = p:checkbox("Show", nil, tget("range"), tset("range"))
 	p:sub(range, tget("range"), function()
 		p:checkbox("Greyed icon", "Greys out the whole totem picture while you're out of range, with the mark or without"
@@ -707,9 +694,6 @@ local function build(p)
 	for _, e in ipairs(TB.skin.LIST) do table.insert(skins, { e.key, e.name }) end
 	local themeRow = p:dropdown("Theme", "How the whole bar is drawn.", skins,
 		function() return TB.skin.current().key end, tset("skin"), nil, 190)
-	local expRow = p:row(22)
-	ns.OptionsArt.expBadge(expRow, "Totem themes"):SetPoint("LEFT", expRow, "LEFT", LABEL_W, 0)
-	p:add(expRow, 22, TB.skin.experimental)
 	local function theme(key) return function() return TB.skin.current().key == key end end
 	p:sub(themeRow, nil, function()
 		p:checkbox("Tray", "A dark tray edged in gold behind the slots.", tget("pixelTray"), tset("pixelTray"),
@@ -746,12 +730,6 @@ local function build(p)
 	p.gate = nil
 end
 
-local experiments = { { "Totem sets", "Totem sets" } }
-local untested = ns.TotemBar.range.untested()
-if #untested > 0 then
-	table.insert(experiments, { "Out of range for " .. table.concat(untested, ", "), "Out of range" })
-end
-if ns.TotemBar.skin.experimental() then table.insert(experiments, { "Totem themes", "Totem theme" }) end
 Bars.register("totembar", { icon = "Interface\\Icons\\Spell_Shaman_DropAll_01",
 	school = ns.THEME.fallback,
 	blurb = "Your totems, their timers, and a pick for each element.",
@@ -765,6 +743,5 @@ Bars.register("totembar", { icon = "Interface\\Icons\\Spell_Shaman_DropAll_01",
 	end,
 	preview = PREVIEW, page = { order = 50, build = build },
 	ownSize = function() return not ns.TotemBar.cfg().sizeFollow end,
-	experiments = experiments,
 	tiles = { icon = ns.TotemBar.TOTEM_ICON.earth, schools = ns.TotemBar.ELEMENTS,
 		border = function() return select(2, ns.TotemBar.look()) end } })

@@ -167,9 +167,6 @@ local function build(p)
 			p:checkbox(#SW.MARKS == 1 and "Show pips" or markName(key),
 				"Pips on the bar while " .. markName(key) .. " are up.", markGet,
 				function(v) c().marks[key] = v; changed() end)
-			local badge = p:row(22)
-			ns.OptionsArt.expBadge(badge, markName(key)):SetPoint("LEFT", badge, "LEFT", ns.Page.LABEL_W, 0)
-			p:add(badge, 22)
 			p:text("Not learned yet.", showWhen(function() return not (e.learned and e.learned()) end))
 		end
 		local function anyMark()
@@ -201,11 +198,7 @@ local function build(p)
 	end
 end
 
-local experiments = {}
-for _, key in ipairs(ns.Swing.MARKS) do
-	table.insert(experiments, { markName(key), MARKS_HEAD })
-end
 Bars.register("swing", { icon = ns.Swing.ICON, school = ns.THEME.fallback,
-	blurb = "Time to your next melee swing.", experiments = experiments,
+	blurb = "Time to your next melee swing.",
 	tags = function() return SHOW_NAME[ns.Swing.cfg().show] or "" end,
 	preview = PREVIEW, page = { order = 60, build = build } })

@@ -38,8 +38,6 @@ local BUFF_TOTEMS = {
 
 -- Known to give their buff: their marks never wait to see it (any rank)
 local PROVEN = { 8075, 8071, 5394, 5675 }
--- Labelled experimental
-local UNTESTED = { 8227, 8512, 16190 }
 
 local buffIDs = {}
 local buffEntry = {}
@@ -262,16 +260,6 @@ end
 
 -- Whether id (a totem down or picked) buffs you, so has a mark
 function RG.covers(el, id) return isBuffTotem(el, id) end
-
--- The untested totems' names, in the client's language
-function RG.untested()
-	local out = {}
-	for _, id in ipairs(UNTESTED) do
-		local n = ns.Spells.nameOf(id)
-		if n then table.insert(out, n) end
-	end
-	return out
-end
 
 -- Per slot, made at rest: out of range opens while none of the element's buffs is on you; in range
 -- (inverted) while your own is, as another shaman's would show it out of your range

@@ -140,6 +140,5 @@ local function build(p)
 end
 
 Bars.register(KEY, { icon = ns.Spells.icon("windfury") or 136018, school = "air", blurb = NOTE,
-	experimental = "Windfury proc alerts",
 	tags = function() return ns.Windfury.cfg().enabled and "On" or "Off" end,
 	preview = PREVIEW, page = { order = 65, build = build } })
