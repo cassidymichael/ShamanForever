@@ -62,7 +62,7 @@ end
 -- Who can have their own style of part: lead (Elements, Groups or nil), then the bars that can
 local function ownersText(lead, part)
 	local names = Bars.nouns(function(bar) return tContains(bar.parts, part) end, lead)
-	return (ns.OptionsArt.wordList(names):gsub("^%l", string.upper)) .. " can have their own."
+	return "This is the default. " .. (ns.OptionsArt.wordList(names):gsub("^%l", string.upper)) .. " may override it."
 end
 
 -- A slider over a registered { min, max, step, soft = { low, high } }; styleSlider: a style field's
