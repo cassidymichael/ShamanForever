@@ -1228,6 +1228,7 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
 		selectProfile(P.saved())
 		ns.Options.build()
 	elseif event == "PLAYER_LOGIN" then
+		P.readSpecGroup()
 		local want = P.saved()
 		if want ~= profileName then selectProfile(want) end
 		if not ns.isClass() then root:Hide(); return end
@@ -1244,6 +1245,9 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
 		reg("UNIT_SPELLCAST_SUCCEEDED", "player")
 		reg("SPELL_UPDATE_COOLDOWN")
 		reg("SPELLS_CHANGED")
+		-- The spec read again at world entry, in case the login's read came too soon
+		reg("PLAYER_ENTERING_WORLD")
+		reg("ACTIVE_TALENT_GROUP_CHANGED")
 		ns.onCombatEnd(refreshAll)
 		-- A restriction ended (a match, an encounter): auras may be readable with no combat end to say so;
 		-- skipped when a refresh since already read everything
@@ -1276,6 +1280,8 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
 		local found = resolveSpells()
 		if found ~= lastSpells then lastSpells = found; applyLayout() end
 		refreshAll()
+	elseif event == "PLAYER_ENTERING_WORLD" or event == "ACTIVE_TALENT_GROUP_CHANGED" then
+		ns.try("spec profile", P.followSpec)
 	end
 end)
 

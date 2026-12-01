@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: you can use a different profile for each spec. Tick "Use a different profile for each spec" under Profiles and pick a profile for each, and ShamanForever switches when you change spec. I haven't been able to test this with dual spec yet, so please tell me on Discord if anything goes wrong.
+
 ## 0.17.2 (2026-11-25)
 
 - Totem bar: An open totem picker now shows on top of your action bars and other parts of the HUD, instead of behind them.

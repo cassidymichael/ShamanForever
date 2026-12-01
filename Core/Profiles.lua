@@ -435,14 +435,81 @@ local function mergeCharKeys(a)
 	end
 end
 
-function P.saved()
-	local a, key = acct(), charKey()
-	local name = key and a.chars[key] and a.chars[key].profile
-	return name and a.profiles[name] and name or DEFAULT_PROFILE
+-- Spec profiles: the game's active talent group, 1 where it can't say. Read at login and after, never at load
+local specGroup = 1
+
+local function readSpecGroup()
+	local api = C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup
+	local g = api and ns.plain(ns.safe(api))
+	specGroup = (g == 1 or g == 2) and g or 1
+	return specGroup
 end
 
+local function specGroups()
+	local n = ns.plain(ns.safe(GetNumSpecGroups))
+	return type(n) == "number" and n >= 2 and 2 or 1
+end
+
+local function slot(c, group)
+	return c and c.perSpec and group == 2 and "profile2" or "profile"
+end
+
+local function valid(name)
+	return type(name) == "string" and acct().profiles[name] and name or nil
+end
+
+function P.saved()
+	local a, key = acct(), charKey()
+	local c = key and a.chars[key]
+	if not c then return DEFAULT_PROFILE end
+	return valid(c[slot(c, specGroup)]) or valid(c.profile) or DEFAULT_PROFILE
+end
+
+function P.specGroup() return specGroup end
+function P.perSpec()
+	local c = P.char()
+	return c and c.perSpec or false
+end
+
+-- The profile a spec uses: the primary's where the secondary has none
+function P.specProfile(group)
+	local c = P.char()
+	if not c then return P.currentName() end
+	return group == 2 and valid(c.profile2) or valid(c.profile) or DEFAULT_PROFILE
+end
+
+-- Turned on, the secondary spec starts on the profile in use, so nothing changes until the player picks
+function P.setPerSpec(on)
+	local c = P.char()
+	if not c or P.refusedInCombat() then return end
+	if on and not valid(c.profile2) then c.profile2 = P.currentName() end
+	c.perSpec = on or nil
+	local want = P.saved()
+	if want ~= P.currentName() then P.use(want) else ns.changed() end
+end
+
+-- A spec's pick: the HUD changes only for the spec you are in
+function P.setSpecProfile(group, name)
+	local c = P.char()
+	if not c then return end
+	if group == specGroup then return P.switch(name) end
+	c[group == 2 and "profile2" or "profile"] = name
+	ns.changed()
+end
+
+-- After a spec change: that spec's profile, once combat ends if it started one
+function P.followSpec()
+	readSpecGroup()
+	local want = P.saved()
+	if want == P.currentName() or ns.deferInCombat("spec profile", P.followSpec) then return end
+	P.use(want)
+	ns.say("using the profile %s for your %s spec", want, specGroup == 2 and "secondary" or "primary")
+end
+P.readSpecGroup = readSpecGroup
+
 -- This character's own saved table, outside profiles; nil until the game knows the character. Shared
--- fields: profile (its profile's name), off (true while /sf disable holds), name (its full name)
+-- fields: profile (its profile's name), off (true while /sf disable holds), name (its full name), perSpec (true
+-- while each spec has its own profile) and profile2 (the secondary spec's)
 function P.char()
 	local key = charKey()
 	if not key then return nil end
@@ -456,7 +523,8 @@ function P.remember(name)
 	if not key then return end
 	local a = acct()
 	a.chars[key] = a.chars[key] or {}
-	a.chars[key].profile = name
+	local c = a.chars[key]
+	c[slot(c, specGroup)] = name
 end
 
 function P.debug()
@@ -466,6 +534,8 @@ function P.debug()
 	ns.say("character: key %s (%s), server %s, realm \"%s\", saved profile %s, using %s",
 		key or "none", charFrom or "not known yet", guid and guid:match("^Player%-(%d+)") or "-",
 		str(ns.plain(ns.safe(GetRealmName))) or "", c and c.profile or "-", P.currentName())
+	ns.say("specs: %d, active %d, a profile for each %s, secondary's %s", specGroups(), specGroup,
+		c and c.perSpec and "on" or "off", c and c.profile2 or "-")
 end
 
 -- Loading
@@ -494,6 +564,8 @@ function P.load()
 	for _, c in pairs(a.chars) do
 		if c.off ~= true then c.off = nil end
 		if type(c.profile) ~= "string" then c.profile = nil end
+		if type(c.profile2) ~= "string" then c.profile2 = nil end
+		if c.perSpec ~= true then c.perSpec = nil end
 		if type(c.name) ~= "string" then c.name = nil end
 	end
 	-- Every profile, not only the one selected: none keeps the old names once the map goes. Profiles
@@ -550,7 +622,10 @@ function P.rename(name)
 	if err then return err end
 	local a = acct()
 	a.profiles[name], a.profiles[old] = a.profiles[old], nil
-	for _, c in pairs(a.chars) do if c.profile == old then c.profile = name end end
+	for _, c in pairs(a.chars) do
+		if c.profile == old then c.profile = name end
+		if c.profile2 == old then c.profile2 = name end
+	end
 	P.select(name)
 	ns.changed()
 end
@@ -561,8 +636,11 @@ function P.delete()
 	if name == DEFAULT_PROFILE then return end
 	local a = acct()
 	a.profiles[name] = nil
-	for _, c in pairs(a.chars) do if c.profile == name then c.profile = nil end end
-	P.use(DEFAULT_PROFILE)
+	for _, c in pairs(a.chars) do
+		if c.profile == name then c.profile = nil end
+		if c.profile2 == name then c.profile2 = nil end
+	end
+	P.use(P.saved())
 end
 
 -- True once reset

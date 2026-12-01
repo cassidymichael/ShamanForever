@@ -283,13 +283,29 @@ end
 
 local function buildProfiles(p)
 	local function notDefault() return P.currentName() ~= P.DEFAULT_NAME end
-	p:header("Profile")
-	p:text("Each character uses one profile. New characters start on Default.")
-	p:dropdown("This character", nil, function()
+	local function names()
 		local t = {}
 		for _, name in ipairs(P.names()) do table.insert(t, { name, name }) end
 		return t
-	end, P.currentName, P.switch)
+	end
+	local function perSpec() return P.perSpec() end
+	local function oneProfile() return not P.perSpec() end
+	p:header("Profile")
+	p:text("Each character uses one profile. New characters start on Default.", oneProfile)
+	p:text("Each spec uses its own profile, and the profile changes when you change spec. New characters start on "
+		.. "Default.", perSpec)
+	p:dropdown("This character", nil, names, P.currentName, P.switch, oneProfile)
+	p:dropdown("Primary spec", nil, names, function() return P.specProfile(1) end,
+		function(name) P.setSpecProfile(1, name) end, perSpec)
+	local each = p:checkbox("Use a different profile for each spec",
+		"The profile changes by itself when you change spec.", perSpec, P.setPerSpec)
+	ns.OptionsArt.expBadge(each, "A profile for each spec"):SetPoint("LEFT", each.check.Text, "RIGHT", 10, 0)
+	p:sub(each, perSpec, function()
+		p:dropdown("Secondary spec", nil, names, function() return P.specProfile(2) end,
+			function(name) P.setSpecProfile(2, name) end)
+	end)
+	p:text("I haven't been able to test this yet, as I don't have a shaman with dual spec. If it doesn't work as "
+		.. "it should, please let me know on Discord (the link is on the About page).")
 	p:buttons({
 		{ "New", function()
 			if P.refusedInCombat() then return end
@@ -384,6 +400,7 @@ local function buildAbout(p)
 		for _, x in ipairs(e.experiments or {}) do p:experimental(x, "Elements > " .. e.label) end
 	end
 	p:experimental("Art frames", "Art frame and Group art frame styles")
+	p:experimental("A profile for each spec", "Profiles")
 	for _, key in ipairs(Bars.list()) do
 		local bar = Bars.get(key)
 		if bar.experimental then p:experimental(bar.experimental, bar.label) end
