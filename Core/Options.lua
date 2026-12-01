@@ -190,8 +190,31 @@ local function successor(p, dismissable)
 	end)
 end
 
+-- A test build's note on Home. What is new is written for each test build
+local TEST_BUILD_NEW = {
+	"Pressed: an icon on the HUD and on the totem bar lights up while you hold down the key or mouse button that "
+		.. "casts its spell. Its settings are under \"Pressed style\" in Global settings.",
+	"A different profile for each spec: tick \"Use a different profile for each spec\" on the Profiles page.",
+}
+
+local function testBuild(p)
+	local version = ns.testBuild()
+	if not version then return end
+	local lead = p:text("You are using a test build (" .. version .. "). Thank you for helping me test it!")
+	lead.text:SetFontObject("GameFontHighlightMedium")
+	lead.text:SetTextColor(1, 0.92, 0.75)
+	p:text("New in this test build:")
+	for _, line in ipairs(TEST_BUILD_NEW) do p:text("- " .. line) end
+	p:text("If something doesn't work as it should, or you have feedback, please tell me on Discord. Click the link, "
+		.. "then Ctrl+C to copy.")
+	p:copyField("Discord", ns.CLASS.links.discord, OP.LINKS.discord[1], OP.LINKS.discord[2])
+	p:text("To go back to the released version, choose release versions for " .. ns.NAME .. " in your addon app.")
+	p:add(p:row(12), 12)
+end
+
 local function buildHome(p)
 	p:pin(ns.OptionsArt.buildIntro(win, addonVersion()))
+	testBuild(p)
 	successor(p, true)
 	p:add(p:row(8), 8, function() return not acct().importNoteDismissed end)
 	p:bigButtons({

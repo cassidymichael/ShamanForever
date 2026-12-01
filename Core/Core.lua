@@ -12,6 +12,12 @@ ns.POPUP = ns.NAME:upper() .. "_"
 local PREFIX = "|cff3399ff" .. ns.NAME .. "|r: "
 function ns.say(fmt, ...) print(PREFIX .. string.format(fmt, ...)) end
 
+-- A test build's version, nil on a release
+function ns.testBuild()
+	local version = C_AddOns.GetAddOnMetadata(ADDON, "Version")
+	return type(version) == "string" and version:find("%-beta%.%d") and version or nil
+end
+
 function ns.isSecret(v) return issecretvalue and issecretvalue(v) or false end
 function ns.safe(fn, ...) if not fn then return false end return pcall(fn, ...) end
 function ns.describeArg(v) if ns.isSecret(v) then return "<secret>" end return tostring(v) end
