@@ -263,6 +263,7 @@ local function buildGlobal(p)
 	K.popBlock(p, nil, "ready")
 	K.castStyleBlock(p, nil, "power")
 	K.castStyleBlock(p, nil, "range")
+	K.pressedStyleBlock(p, nil)
 	p:header("Art frame style")
 	p:anchor("frame")
 	p:text("Art round each icon. " .. K.ownersText("Elements", "frame"))
@@ -401,6 +402,7 @@ local function buildAbout(p)
 	end
 	p:experimental("Art frames", "Art frame and Group art frame styles")
 	p:experimental("A profile for each spec", "Profiles")
+	p:experimental("Pressed", "Global settings > Pressed style")
 	for _, key in ipairs(Bars.list()) do
 		local bar = Bars.get(key)
 		if bar.experimental then p:experimental(bar.experimental, bar.label) end

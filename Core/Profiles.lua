@@ -19,7 +19,8 @@ local ACCOUNT_DEFAULTS = {
 local SAVED = ns.NAME .. "DB"
 local DEFAULT_PROFILE = "Default"
 P.DEFAULT_NAME = DEFAULT_PROFILE
--- Share strings carry it: one from a newer version is refused
+-- Share strings carry it: one from a newer version is refused. Raised when an older version would
+-- misread a profile, never for new settings alone
 local SHARE_VERSION = 13
 
 -- Element settings (db.elementOpts[key]). A state or event is a table of fields, named the same on
@@ -43,6 +44,8 @@ local SHARE_VERSION = 13
 --   reagent = { when, low, lowKeepsShown, color, lowColor, size, pos, x, y, ring, fade }
 --   mana    = { on }   its spell's cost can't be paid (_CastStates); its style (part power) is kept beside
 --   range   = { on }   its target is out of its spell's range; its style (part range) is kept beside
+--   pressed = { use }   global | on | off: lit while its spell's key is held (_Pressed); its style (part
+--             pressed) is kept beside. Global's is the profile's pressed: its style and its switch, on
 --   lowMana = { glow, under }   it's ready and your mana is under a percentage (under): a look only
 --   idleKeep = { <state or setting> }   which of its looks stay in full while it's idle (ready, lowMana, active,
 --             buffBar, marks); an element declares just the ones it has, for the Idle block
@@ -773,10 +776,15 @@ local function cleanProfile(t)
 		if type(t[saved]) == "table" then out[saved] = t[saved] end
 	end
 	clampNumbers(out, RANGES, DEFAULTS)
-	for _, part in ipairs({ "frame", "groupframe" }) do
+	for _, part in ipairs({ "frame", "groupframe", "pressed" }) do
 		local spec = ns.Style.PARTS[part]
 		local name = spec.path[1]
-		if type(t[name]) == "table" then out[name] = ns.Style.clean(t[name], spec.defaults, spec.ranges) end
+		if type(t[name]) == "table" then
+			out[name] = ns.Style.clean(t[name], spec.defaults, spec.ranges)
+			for k in pairs(spec.keep or {}) do
+				if type(t[name][k]) == type(DEFAULTS[name][k]) then out[name][k] = t[name][k] end
+			end
+		end
 	end
 	for k, default in pairs(DEFAULTS) do
 		if ns.isColor(default) and out[k] and not ns.isColor(out[k]) then out[k] = nil end

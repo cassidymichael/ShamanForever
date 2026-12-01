@@ -40,6 +40,8 @@ Some highlights include:
 
 **Racial trackers**: All shaman races have their racial abilities included; Stoneform, Blood Fury, Shatter Curse, Berserking, Rapid Regeneration, Skysight, Walk on Air, War Stomp.
 
+**Pressed**: Icons and the totem bar light up while you hold down the key or mouse button for their spell, style can be customised.
+
 **Extremely customisable styling**: Font and text styles, border options, bar textures, including those from other installed addons through LibSharedMedia.
 
 **Layout and preview system**: Drag and drop element groups live on the screen and quickly adjust size, scale, opacity. Get a sense of the action with preview modes. Structured group-based layout for consistency of layout.

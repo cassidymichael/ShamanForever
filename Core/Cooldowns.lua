@@ -6,7 +6,7 @@ local P = ns.Profiles
 local W = ns.Widgets
 local E, MOD = ns.Elements, ns.Modules
 local say, isSecret, safe, describeArg = ns.say, ns.isSecret, ns.safe, ns.describeArg
-local Spells, R, KD, CS = ns.Spells, ns.Reagents, ns.Kinds, ns.CastStates
+local Spells, R, KD, CS, PR = ns.Spells, ns.Reagents, ns.Kinds, ns.CastStates, ns.Pressed
 
 local CD = { name = "cooldowns" }
 ns.Cooldowns = CD
@@ -15,9 +15,9 @@ local setting = E.setting
 
 -- Elements: the class's rows (ns.CLASS.cooldowns). A row's fields: key, spellKey, icon, school,
 -- blurb, experimental; its parts' flags (this file's: readyGlow, lowMana, noReadyPop, reset; auraState
--- and buffBar in _Buffs); expireLooks (which looks Expiring offers; false: none), race (race IDs; others
--- see "Not your race"), cd and duration (preview only), defaults (over the parts'), ranges, choices,
--- styles and timerCant (see E.register).
+-- and buffBar in _Buffs; pressed in _Pressed); expireLooks (which looks Expiring offers; false: none),
+-- race (race IDs; others see "Not your race"), cd and duration (preview only), defaults (over the
+-- parts'), ranges, choices, styles and timerCant (see E.register).
 local COOLDOWNS = ns.CLASS.cooldowns or {}
 
 -- The kind and its parts (ns.registerPart); a row's flags name its parts. Other files' parts join
@@ -100,7 +100,7 @@ local function resetWords(key)
 end
 -- The words' host hangs from the icon's parent, like the pop's bursts: the icon's motion scales its
 -- children, and the words stay where their Position says
-local WORD_LEVEL = 13
+local WORD_LEVEL = 14
 local function homeWord(f)
 	local host = f.resetHost
 	local parent = f:GetParent()
@@ -342,6 +342,8 @@ for _, def in ipairs(COOLDOWNS) do
 		kind = "cooldown", def = def, spell = def.spellKey, icon = def.icon, school = def.school, blurb = def.blurb,
 		experimental = def.experimental, race = def.race, styles = def.styles, timerCant = def.timerCant })
 	if def.power or def.range then CS.watchRow(def) end
+	-- An aura state's row: its watch comes with its cover (_Buffs)
+	if def.pressed and not def.auraState then PR.watchRow(def) end
 end
 
 -- GCD and own cooldown

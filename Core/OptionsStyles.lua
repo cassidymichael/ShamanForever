@@ -45,12 +45,13 @@ end
 
 -- Using a style as the global one
 local PART_NAMES = { border = "border style", glow = "pulsing glow", pop = "pop", frame = "art frame",
-	groupframe = "group art frame" }
+	groupframe = "group art frame", pressed = "pressed style" }
 local USE = { frame = "Use as Global art frame", groupframe = "Use as Global group art frame" }
 local AFTER = {
 	border = K.relayout, frame = K.relayout, groupframe = K.relayout,
 	glow = function() ns.Effects.applyStyle(); E.applyTimers(); ns.Options.refresh() end,
 	pop = function() E.applyTimers(); ns.Options.refresh() end,
+	pressed = K.relayout,
 }
 K.confirm(ns.POPUP .. "USE_STYLE", "Use %s for the global %s?", "Use", function(run) run() end)
 
@@ -117,6 +118,12 @@ local function dress(c)
 	if c.part == "frame" and not view.frameBorder then over.border = { show = false } end
 	c.tile:dress(c.part == "border" and NEUTRAL or worn(), over, sc.key, sc.icon, size())
 	c.tile:glow(c.part == "glow")
+	local held
+	if c.part == "pressed" then
+		held = CopyTable(S.read(nil, "pressed"))
+		for k, v in pairs(own) do held[k] = v end
+	end
+	c.tile:pressed(held)
 	c.dressed = stamp
 end
 
@@ -694,7 +701,7 @@ end
 -- The page
 local GLOBAL = "Global settings"
 local BLOCKS = { border = { "border", "Border style" }, glow = { "glow", "Pulsing glow style" },
-	pop = { "pop", "Pop style" }, frame = { "frame", "Art frame style" },
+	pop = { "pop", "Pop style" }, frame = { "frame", "Art frame style" }, pressed = { "pressed", "Pressed style" },
 	groupframe = { "groupframe", "Group art frame style" } }
 
 -- A row of chips and the Global settings link for a block without preview sliders
@@ -758,6 +765,7 @@ end
 
 -- Glows that differ by school are left out
 local function notSchooled(e) return not e.bySchool end
+local function drawn(e) return e.key ~= "none" end
 
 function SP.build(p)
 	-- Samples at their real size, laid out to the page's width by their own scale
@@ -779,6 +787,9 @@ function SP.build(p)
 		{ "Reach", "reach", pct },
 	})
 	popGrid(p)
+	p:header("Pressed")
+	settingsNote(p, "Its settings are on each element's page and in", "pressed")
+	flowSection(p, "pressed", "look", { keep = drawn })
 	artHeader(p, "Element art frame")
 	chipRow(p, "Border", { { true, "On" }, { false, "Off" } }, "frameBorder", "frame")
 	flowSection(p, "frame", "look", { keep = usableFrame, stage = frameStage })

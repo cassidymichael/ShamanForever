@@ -1153,11 +1153,11 @@ end
 
 -- An icon's layers over its own level, bottom up: its picture and a cast state's body paint (0), its
 -- art frame (ns.Frames.LEVEL.over), its ready glow and a warning's body (warn), Expiring's body and glow,
--- the swipe and its numbers, its timer bar, a cast state's ring, the warnings' rings, a second timer's
--- own swipe and numbers, and its bar (upSwipe + 1), text. W.stackIcon sets them; the HUD's icons and
--- every preview take them from it.
-W.LEVELS = { glow = 2, warn = 2, expire = 3, expireGlow = 4, swipe = 5, bar = 6, paintRing = 7, warnRing = 8,
-	upSwipe = 9, text = 11 }
+-- Pressed (over every body, under the swipe and its numbers), the swipe and its numbers, its timer bar, a
+-- cast state's ring, the warnings' rings, a second timer's own swipe and numbers, and its bar (upSwipe + 1),
+-- text and count. W.stackIcon sets them; the HUD's icons and every preview take them from it.
+W.LEVELS = { glow = 2, warn = 2, expire = 3, expireGlow = 4, pressed = 5, swipe = 6, bar = 7, paintRing = 8,
+	warnRing = 9, upSwipe = 10, text = 12 }
 function W.stackIcon(f)
 	local base, L = f:GetFrameLevel(), W.LEVELS
 	f.glowF:SetFrameLevel(base + L.glow)

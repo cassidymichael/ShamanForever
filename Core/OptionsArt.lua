@@ -203,6 +203,7 @@ local function reset(ic, icon)
 	if ic.upT then ic.upT:clear() end
 	ic.count:Hide()
 	ic.bar:Hide()
+	ns.Pressed.hide(ic)
 end
 
 -- A frozen timer; under OA.paint it runs from the state's moment.
@@ -779,6 +780,9 @@ do
 
 	function Tile:pop(kind) self.ic:Pop(kind) end
 
+	-- A Pressed style held on it (nil: none)
+	function Tile:pressed(style) ns.Pressed.paint(self.ic, self.ic.tex, style, style ~= nil) end
+
 	function Tile:label(text, badge)
 		if not self.text then
 			self.text = self.box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -844,6 +848,7 @@ do
 		t:glow(false)
 		t:label(nil)
 		t:wear(nil)
+		t:pressed(nil)
 		t.box:Show()
 		return t
 	end

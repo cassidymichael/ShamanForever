@@ -17,11 +17,11 @@ local setting = E.setting
 -- Rows: the class's target elements
 -- Rows of the buff kind (_Buffs lists the aura fields its builder reads). Here: unit = "target",
 -- which needs proc = true; parts missing (needs auraKey or buffKey), engineExpire (_Buffs; missing's read checks
--- the aura's length), skipLong (below), power and range (_CastStates); page texts idleText,
+-- the aura's length), skipLong (below), power and range (_CastStates), pressed (_Pressed); page texts idleText,
 -- procHeader, popTip, glowTip, upLabel, idleLabel, castNote and castTips (its cast states').
 local TARGET = {
 	{ key = "flameshock", spellKey = "flameShock", auraKey = "flameShock", filter = "HARMFUL|PLAYER",
-		power = true, range = true, unit = "target",
+		power = true, range = true, pressed = true, unit = "target",
 		castNote = "Only while your " .. Spells.name("flameShock") .. " is on your target.",
 		castTips = { range = "While your " .. Spells.name("flameShock") .. " is on your target and it's out of "
 			.. "range." }, proc = true, duration = 12,
@@ -40,7 +40,7 @@ local TARGET = {
 			warn = { grey = true, ring = false, fade = false, glow = true },
 			expire = { secs = 4, bar = true, barColor = { 1, 0.2, 0.8, 1 }, text = false } },
 		ranges = { expire = { secs = { 0, 10, 1 } } } },
-	{ key = "purge", spellKey = "purge", filter = "HELPFUL", unit = "target", proc = true,
+	{ key = "purge", spellKey = "purge", filter = "HELPFUL", unit = "target", proc = true, pressed = true,
 		icon = 136075, school = "spirit",
 		styles = { glow = { look = "proc" } },
 		blurb = "Shows while your target has a Magic buff to purge.",

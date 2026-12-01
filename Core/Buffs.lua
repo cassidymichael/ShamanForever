@@ -7,7 +7,7 @@ local P = ns.Profiles
 local W = ns.Widgets
 local E, MOD = ns.Elements, ns.Modules
 local say, isSecret, safe, describeArg = ns.say, ns.isSecret, ns.safe, ns.describeArg
-local Spells, KD, CS = ns.Spells, ns.Kinds, ns.CastStates
+local Spells, KD, CS, PR = ns.Spells, ns.Kinds, ns.CastStates, ns.Pressed
 
 local B = { name = "buffs" }
 ns.Buffs = B
@@ -605,6 +605,10 @@ for _, def in ipairs(ROWS) do
 	if engineExpires(def) then B.expiring.note(def.key) end
 	if not KD.hook("buff", def, "engine") then table.insert(BUFFS, def) end
 	if def.power or def.range then CS.watchRow(def, def.proc and auraCover(def) or nil) end
+	-- A missing look's row: Pressed on its holder, over it (text + 1 and 2), under the button
+	if def.pressed then
+		PR.watchRow(def, def.proc and auraCover(def) or nil, def.missing and 3 or nil, def.missing and def.holder or nil)
+	end
 end
 
 -- Cooldown rows with auraState = { key, filter, length, active }: the buff its cast puts on you, drawn
@@ -714,6 +718,18 @@ for _, x in ipairs(STATE_LIST) do
 		end,
 		onError = function(err) ns.noteError("aura state " .. key, err) end,
 	})
+	-- Pressed over its button while the buff is up and the button is shown (shown); at full over an icon that never
+	-- fades under it, the icon's own look needs no gate (opaque)
+	x.looks = {}
+	if def.pressed then
+		PR.watchRow(def, { parent = f.effects, sensorParent = f.effects, unit = "player", filter = stateFilter(x),
+			ids = function() return stateIDs(x) end, slot = x.slot, opaque = true,
+			shown = function() return stateOn(x) end,
+			attach = function(look) table.insert(x.looks, look) end,
+			detach = function(look)
+				for i = #x.looks, 1, -1 do if x.looks[i] == look then table.remove(x.looks, i) end end
+			end })
+	end
 	if s.active then
 		x.fx = ns.Effects.host(f, key, { aura = {
 			slot = x.slot, parent = f.effects, unit = "player", filter = stateFilter(x),
@@ -803,6 +819,7 @@ local function statesLayout()
 			x.refilterDue = false
 			x.slot:refilter()
 			if x.fx then x.fx:refilter(); x.fx:checkIDs() end
+			for _, l in ipairs(x.looks) do l:refilter(); l:checkIDs() end
 		end
 		if on then x.slot:styleNow() end
 		stateAlpha(x)
@@ -1057,6 +1074,7 @@ function B.resolve()
 		if not x.refilterDue then
 			x.slot:refilter()
 			if x.fx then x.fx:refilter(); x.fx:checkIDs() end
+			for _, l in ipairs(x.looks) do l:refilter(); l:checkIDs() end
 		end
 	end
 	for _, def in ipairs(BUFFS) do

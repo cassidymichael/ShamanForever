@@ -91,7 +91,8 @@ local function before(a, b)
 	return registered[a] < registered[b]
 end
 -- Part spec: defaults; ranges (its numbers' { min, max, step }: S.clean holds them there); path (where
--- it is saved); inState (an element keeps it in a state's table, beside the state's own fields);
+-- it is saved); inState (an element keeps it in a state's table, beside the state's own fields); keep
+-- (fields saved beside Global's style that are no style field: a write or reset there keeps them);
 -- groups, elements (groups or elements can have their own); has(key) (only those elements can);
 -- label and short: its name in an element's list of own styles, none to leave it out; order: its
 -- place there, as on the pages; follows (another part an owner not having its own follows, instead of
@@ -157,6 +158,16 @@ S.register("range", {
 	inState = true,
 	elements = true, has = function(key) return ns.CastStates.has(key, "range") end,
 	label = "Out of range", short = "range", order = 5.2,
+})
+-- Pressed (_Pressed): an icon lit while its spell's key or mouse button is held. look: none | edge |
+-- blizzard | classic | solid | border. An element's beside its use; Global's beside its own switch (on).
+S.register("pressed", {
+	defaults = { look = "edge", color = { 1, 0.878, 0.541, 1 }, strength = 0.35, size = 2 },
+	ranges = { strength = { 0.1, 1, 0.05 }, size = { 1, 10, 1 } },
+	path = { "pressed" },
+	inState = true, keep = { on = true },
+	elements = true, has = function(key) return ns.Pressed.has(key) end,
+	label = "Pressed", short = "pressed", order = 5.3,
 })
 -- The pop of a cooldown's Reset event, kept in the element's reset table: it follows the element's Pop
 -- style, and an element may ship its own
@@ -452,7 +463,11 @@ function S.set(owner, part, field, value)
 			parent = parent[path[i]]
 		end
 		local last = path[#path]
-		parent[last] = clean(parent[last], spec.defaults, spec.ranges)
+		local old = parent[last]
+		parent[last] = clean(old, spec.defaults, spec.ranges)
+		for k in pairs(spec.keep or {}) do
+			if type(old) == "table" then parent[last][k] = old[k] end
+		end
 		parent[last][field] = value
 		return
 	end
@@ -488,7 +503,11 @@ function S.reset(owner, part)
 		t.follow = nil
 		return
 	end
-	parent[path[last]] = owner == nil and clean(nil, spec.defaults, spec.ranges) or nil
+	if owner ~= nil then parent[path[last]] = nil return end
+	parent[path[last]] = clean(nil, spec.defaults, spec.ranges)
+	for k in pairs(spec.keep or {}) do
+		if type(t) == "table" then parent[path[last]][k] = t[k] end
+	end
 end
 
 function S.ownerName(owner)

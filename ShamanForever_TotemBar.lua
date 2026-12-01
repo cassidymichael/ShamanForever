@@ -9,6 +9,7 @@
 local _, ns = ...
 local W = ns.Widgets
 local E, MOD, Bars, P = ns.Elements, ns.Modules, ns.Bars, ns.Profiles
+local PR = ns.Pressed
 
 local TB = { name = "totem bar" }
 ns.TotemBar = TB
@@ -69,6 +70,7 @@ TB.DEFAULTS = {
 	ended = { pop = true, sound = "none" },
 	killed = { flash = true, pop = true, glow = true, mark = true },
 	mana = { on = true },   -- a slot's pick it can't pay for, in Global's style for it
+	pressed = { use = "global" },   -- global | on | off: lit while its spell is held, its own style beside
 	range = true,
 	rangeHeight = 7,
 	rangeOut = { 0.9, 0.12, 0.08, 0.8 },
@@ -116,7 +118,7 @@ local CHOICES = { mode = { "blizzard", "active", "everything" }, show = { "alway
 	barPlace = { "in", "out" }, setSwitch = { "popout", "cycle" }, stonePlinth = { "slim", "normal", "grand" },
 	rangeShow = { "out", "both" }, rangeShape = { "strip", "dot", "none" }, rangePlace = { "in", "out" },
 	rangeOrder = { "after", "before" }, badgeSide = { "auto", "above", "below", "left", "right" },
-	dropWith = { "shift", "alt", "ctrl", "off" } }
+	dropWith = { "shift", "alt", "ctrl", "off" }, pressed = { use = PR.USES } }
 local function clamp(v, r) return math.min(math.max(v, r[1]), r[2]) end
 
 local EXPIRE_OVER = { earthbind = 5, stoneclaw = 5, manaTide = 3 }
@@ -415,6 +417,10 @@ local function wrapHover(b, enter)
 	SecureHandlerWrapScript(b, "OnLeave", picker, HOVER_LEAVE)
 end
 local function wrapClick(b, pre, post) SecureHandlerWrapScript(b, "OnClick", picker, pre, post) end
+-- As SLOT_CLICK decides: an Alt+click that opens the picker casts nothing
+local function picksOnly(b, mouseButton)
+	return mouseButton == "LeftButton" and IsAltKeyDown() and b:GetAttribute("sf-altpick") and true or false
+end
 
 -- The buttons that follow the set (out of combat: frame references)
 local follows = {}
@@ -434,12 +440,12 @@ TB.slots, TB.frame = slots, bar
 -- A slot's layers, frame levels over its button, bottom up: a theme's plate under the picture; the
 -- picture (look: its background, No mana tint and ring); the Different-totem badge, outside it; the
 -- out of range mark, over the picture; the border's art and a theme's ring, over the mark so it
--- never covers the frame; the expiring warning (+13 to +15) and the time bar, over both (a bar along
--- the mark's edge hides it: a missed mark, never a false one); the GCD sweep, the timer's swipe and
--- its numbers, the key text and the end flashes over everything. The options header's icons take the
--- same levels over their picture (less look).
-TB.LAYER = { plate = 1, look = 2, badge = 6, mark = 9, art = 10, warn = 13, bar = 16, sweep = 17, swipe = 18,
-	key = 20, flash = 21 }
+-- never covers the frame; the expiring warning (+13 to +15); Pressed, under the time bar so a bar inside
+-- the icon stays plain; the time bar, over both (a bar along the mark's edge hides it: a missed mark,
+-- never a false one); the GCD sweep, the timer's swipe and its numbers, the key text and the end flashes
+-- over everything. The options header's icons take the same levels over their picture (less look).
+TB.LAYER = { plate = 1, look = 2, badge = 6, mark = 9, art = 10, warn = 13, pressed = 16, bar = 17, sweep = 18,
+	swipe = 19, key = 20, flash = 21 }
 local L = TB.LAYER
 -- Over the picture's own level
 local function overLook(name) return L[name] - L.look end
@@ -531,6 +537,7 @@ for index, el in ipairs(ELEMENTS) do
 	b:SetAttribute("sf-pick", index)
 	wrapClick(b, SLOT_CLICK)
 	follow(b)
+	PR.own(b, picksOnly)
 	s.button = b
 
 	local v = CreateFrame("Frame", nil, bar)
@@ -547,8 +554,8 @@ for index, el in ipairs(ELEMENTS) do
 	badge:Hide()
 	s.badge = badge
 	-- End flashes on their own frames (the slot's look can be invisible); each has its own secret gate
-	local kf = ns.Effects.endFlash(bar, b, "totembar", v)
-	s.expired = ns.Effects.endFlash(bar, b, "totembar", v)
+	local kf = ns.Effects.endFlash(bar, b, "totembar", v, 8)
+	s.expired = ns.Effects.endFlash(bar, b, "totembar", v, 8)
 	s.killed = kf
 	kf:SetFrameLevel(b:GetFrameLevel() + L.flash)
 	s.expired:SetFrameLevel(b:GetFrameLevel() + L.flash)
@@ -605,6 +612,7 @@ for _, el in ipairs(ELEMENTS) do
 	castKeys[el] = keyButton("ShamanForeverKeyCast" .. NAME[el], "action")
 	castKeys[el]:SetAttribute("action", multiAction(slot))
 	follow(castKeys[el])
+	PR.own(castKeys[el])
 	_G["BINDING_NAME_CLICK ShamanForeverKeyCast" .. NAME[el] .. ":LeftButton"] = "Cast " .. NAME[el] .. " totem"
 	keyButton("ShamanForeverKeyDismiss" .. NAME[el], "destroytotem"):SetAttribute("totem-slot", slot)
 	_G["BINDING_NAME_CLICK ShamanForeverKeyDismiss" .. NAME[el] .. ":LeftButton"] = "Dismiss " .. NAME[el] .. " totem"
@@ -615,7 +623,10 @@ for _, el in ipairs(ELEMENTS) do
 end
 local callKey = keyButton("ShamanForeverKeyCall", "spell")
 callKey:SetAttribute("spell", CALL)
-keyButton("ShamanForeverKeyRecall", "spell"):SetAttribute("spell", RECALL)
+local recallKey = keyButton("ShamanForeverKeyRecall", "spell")
+recallKey:SetAttribute("spell", RECALL)
+PR.own(callKey)
+PR.own(recallKey)
 local DISMISS_ALL = table.concat(dismissAll, "\n")
 keyButton("ShamanForeverKeyDismissAll", "macro"):SetAttribute("macrotext", DISMISS_ALL)
 
@@ -635,6 +646,7 @@ for _, e in ipairs({ { "Call", CALL }, { "Recall", RECALL } }) do
 	W.cropIconExact(v.icon)
 	extras[key] = { key = key, spell = spell, button = b, vis = v, keys = keyLayer(v), gcd = gcdSweep(v),
 		command = "CLICK ShamanForeverKey" .. key .. ":LeftButton" }
+	PR.own(b, picksOnly)
 end
 extras.Recall.button:SetAttribute("*type2", "macro")
 extras.Recall.button:SetAttribute("macrotext", DISMISS_ALL)
@@ -840,6 +852,24 @@ for _, el in ipairs(ELEMENTS) do
 		isOn = function() return cfg().mana.on end,
 		enabled = function() return feat("cast") and true or false end,
 		draw = function(_, low) TB.paintLow(s.vis, low) end })
+end
+-- Pressed: lit while its spell is held, by its own buttons and keys or any bar
+local function pressedOn() return PR.useOn(cfg().pressed.use) end
+function TB.pressedOn() return barOn() and pressedOn() end
+local function pressedFollow(label, v, b, spell, shown)
+	PR.follow({ owner = "totembar", label = label, host = v, pic = v.icon,
+		matches = function(id) local sp = spell(); return sp ~= nil and ns.Spells.same(id, sp) end,
+		isOn = pressedOn, enabled = function() return barOn() and shown() end,
+		level = function() return b:GetFrameLevel() + L.pressed end })
+end
+for _, el in ipairs(ELEMENTS) do
+	local s = slots[el]
+	pressedFollow("totem bar " .. el, s.vis, s.button, function() return pickSpell(s.slot) end,
+		function() return s.vis:IsShown() end)
+end
+for _, e in pairs(extras) do
+	pressedFollow("totem bar " .. e.key, e.vis, e.button, function() return e.button:GetAttribute("spell") end,
+		function() return e.vis:IsShown() end)
 end
 
 local anyDown = false
@@ -1138,6 +1168,8 @@ local function layoutPopout(s, size, known)
 			p:SetScript("OnLeave", function() GameTooltip:Hide() end)
 			wrapHover(p)   -- after its scripts: setting a script later would drop the wrap
 			follow(p)
+			-- Its drop key's click casts the totem
+			PR.own(p)
 			pop.buttons[i] = p
 		end
 		p.spellID = id
@@ -1343,6 +1375,7 @@ function layout()
 	refreshKeys()
 	refreshGCD()
 	W.refitRings()
+	PR.restyle("totembar")
 	drive()
 	applyTotemFrame()
 	applyActionBar()
@@ -1856,7 +1889,7 @@ Bars.register("totembar", { label = "Totem bar", cfg = cfg, saved = "totemBar", 
 		return f and replacesBlizzard() and cfg().mode == "everything" and f:GetParent() ~= hiddenParent
 			and "Blizzard's Totem Action Bar" or nil
 	end },
-	parts = { "border", "uptime", "gcd", "text", "bar", "glow", "pop" },
+	parts = { "border", "uptime", "gcd", "text", "bar", "glow", "pop", "pressed" },
 	-- Its theme can draw its own border
 	ownLabel = function(part)
 		if part == "border" and TB.skin.owns("border") then return "Totem bar (its theme)" end

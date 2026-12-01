@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New: Pressed. An icon on the HUD and on the totem bar now lights up while you hold down the key or mouse button that casts its spell, so you can see what you are pressing. It is on for everyone: switch it off, or pick how it looks, under "Pressed style" in Global settings, or set each element and the totem bar to On or Off on its own page.
 - New: you can use a different profile for each spec. Tick "Use a different profile for each spec" under Profiles and pick a profile for each, and ShamanForever switches when you change spec. I haven't been able to test this with dual spec yet, so please tell me on Discord if anything goes wrong.
 
 ## 0.17.2 (2026-11-25)

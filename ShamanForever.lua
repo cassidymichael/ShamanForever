@@ -37,6 +37,7 @@ local DEFAULTS = {
 	gcdStyle = CopyTable(ns.Style.PARTS.gcd.defaults),
 	mana = CopyTable(ns.Style.PARTS.power.defaults),
 	range = CopyTable(ns.Style.PARTS.range.defaults),
+	pressed = CopyTable(ns.Style.PARTS.pressed.defaults),
 	textStyle = CopyTable(ns.Style.PARTS.text.defaults),
 	barStyle = CopyTable(ns.Style.PARTS.bar.defaults),
 	groups = ns.CLASS.layout,
@@ -44,6 +45,8 @@ local DEFAULTS = {
 	elementOpts = {},
 	timers = { cooldown = CopyTable(ns.Timer.DEFAULTS.cooldown), uptime = CopyTable(ns.Timer.DEFAULTS.uptime) },
 }
+-- Pressed's Global switch, beside its style
+DEFAULTS.pressed.on = true
 local acct
 local db
 local profileName

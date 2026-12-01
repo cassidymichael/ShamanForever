@@ -10,7 +10,7 @@ local E, MOD = ns.Elements, ns.Modules
 local say, isSecret, safe = ns.say, ns.isSecret, ns.safe
 local Spells = ns.Spells
 local FR, Count = ns.Frames, W.Count
-local CS = ns.CastStates
+local CS, PR = ns.CastStates, ns.Pressed
 
 local SH = { name = "shield" }
 ns.Shield = SH
@@ -46,9 +46,9 @@ E.register("shield", { frame = shield, label = "Shields", paint = function(t) t:
 		count = { bar = true, barHeight = 8, barColor = { 0.42, 0.84, 1, 1 }, number = false, pos = "CENTER",
 			size = 20, mark = false, markColor = { 1, 0.25, 0.2, 1 } },
 		warn = { grey = true, ring = true, fade = false, tint = false, glow = true, sound = "none" },
-		mana = { on = true } },
+		mana = { on = true }, pressed = { use = "global" } },
 	ranges = { count = { size = { 8, 64, 1 }, barHeight = { 1, 20, 1 } } },
-	choices = { track = TRACK, count = { pos = COUNT_POS } },
+	choices = { track = TRACK, count = { pos = COUNT_POS }, pressed = { use = PR.USES } },
 	styles = { glow = { look = "soft" },
 		uptime = { text = false, swipe = false, swipeAlpha = 0.5, swipeReverse = false, bar = false, barEdge = "top" } },
 	def = { key = "shield", idleChoices = IDLE_CHOICES },
@@ -303,22 +303,30 @@ look = W.makeClipLook(shield, {
 lookEdge = FR.edge(look.art, shield, "shield", { overlay = false })
 -- The one-charge copy: levels above the shield's button and its parts
 local IDLE_LEVEL = 8
--- No mana's cover, for the shown shield's spell: over Blizzard's button while the shield is up, faded by Idle.
--- Its sensor sits over the copy (the copy's container at text + 5 + IDLE_LEVEL, its parts up to 4 more).
-local cover
+-- No mana's and Pressed's covers, over Blizzard's button while the shield is up, faded by Idle. Their sensors sit
+-- over the copy (the copy's container at text + 5 + IDLE_LEVEL, its parts up to 4 more).
+local covers = {}
+local function attachCover(up) table.insert(covers, up) end
+local function detachCover(up)
+	for i = #covers, 1, -1 do if covers[i] == up then table.remove(covers, i) end end
+end
 CS.watch("shield", { frame = shield, power = true,
 	cover = { parent = gate, sensorParent = shield, ids = shieldIDMap, level = 5 + IDLE_LEVEL + 5,
-		attach = function(up) cover = up end, detach = function() cover = nil end,
-		note = "Only while your shield is up." },
+		attach = attachCover, detach = detachCover, note = "Only while your shield is up." },
 	spells = function()
 		local s = SHIELDS[shownShield()]
 		return s.known and s.spellID or nil
 	end })
 
+-- Pressed: over the button while the shield is up; while it's down, over the No shield look (text + 1)
+PR.watch("shield", { frame = shield, keys = { lightningShield = true, waterShield = true }, aboveText = 2,
+	cover = { parent = gate, sensorParent = shield, ids = shieldIDMap, level = 5 + IDLE_LEVEL + 5,
+		attach = attachCover, detach = detachCover } })
+
 -- A sensor missing a tracked ID would stay empty over that shield, so the look waits
 local function checkIDs()
 	look:checkIDs()
-	if cover then cover:checkIDs() end
+	for _, c in ipairs(covers) do c:checkIDs() end
 end
 
 -- Filters only change while auras are readable, and while Shields is in use (else again when it's back)
@@ -328,7 +336,7 @@ local function applyShieldFilter()
 	refilterDue = false
 	native:refilter()
 	look:refilter()
-	if cover then cover:refilter() end
+	for _, c in ipairs(covers) do c:refilter() end
 	copy:refilter()
 	checkIDs()
 end
@@ -343,7 +351,9 @@ local function learnShieldID(key, id)
 	local function matches(c)
 		return c.container == nil or c.err ~= nil or (c.filtered and c.filtered[id])
 	end
-	if matches(native) and matches(look) and (not cover or matches(cover)) and matches(copy) then checkIDs()
+	local all = matches(native) and matches(look) and matches(copy)
+	for _, c in ipairs(covers) do all = all and matches(c) end
+	if all then checkIDs()
 	else applyShieldFilter() end
 end
 
@@ -679,10 +689,11 @@ local PREVIEW = {
 	uptime = true, barInset = timeBarInset,
 	warning = "down",
 	states = { { "up3", "3 charges" }, { "up2", "2 charges" }, { "up1", "1 charge" },
-		{ "down", "No shield" }, { "power", CS.STATES.power.name } },
+		{ "down", "No shield" }, { "power", CS.STATES.power.name }, { "pressed", "Pressed" } },
 	render = function(ic, st, kit)
 		kit.reset(ic, SHIELDS[own("track") == "water" and "water" or "lightning"].icon)
 		if st == "power" then return CS.paint(ic, "shield", false, CS.on("shield", "power"), true) end
+		if st == "pressed" then return PR.preview(ic, "shield", true) end
 		if st == "down" then
 			ic:SetWarnParts(W.warnParts("shield", "warn"))
 			return

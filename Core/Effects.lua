@@ -326,7 +326,7 @@ function Rig:home()
 		front:SetParent(parent)
 		back:SetParent(parent)
 	end
-	local level = self.level or f:GetFrameLevel() + 12
+	local level = self.level or f:GetFrameLevel() + 13
 	self.fx:SetFrameLevel(level)
 	front:SetFrameLevel(level)
 	-- The bursts hang from the group's frame and ignore its alpha: they play at the group's opacity, as
@@ -518,11 +518,12 @@ end
 -- An end: killed early, ran out, ran out softly, or an early end of its own (opts.kind, a pop kind)
 local killedCurve = ns.curve({ 0, 0, 1.2, 0, 1.25, 1, 36000, 1 })
 local expiredCurve = ns.curve({ 0, 1, 1.2, 1, 1.25, 0, 36000, 0 })
-function FX.endFlash(parent, anchor, owner, over)
+-- level: over the anchor's (default: an icon's, with its warnings' rings)
+function FX.endFlash(parent, anchor, owner, over, level)
 	over = over or anchor
 	local kf = CreateFrame("Frame", nil, parent)
 	kf:SetAllPoints(anchor)
-	kf:SetFrameLevel(anchor:GetFrameLevel() + 8)
+	kf:SetFrameLevel(anchor:GetFrameLevel() + (level or 9))
 	kf:EnableMouse(false)
 	kf.pop = CreateFrame("Frame", nil, kf)
 	kf.pop:SetAllPoints()

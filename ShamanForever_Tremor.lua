@@ -7,7 +7,7 @@ local P = ns.Profiles
 local W = ns.Widgets
 local E, MOD = ns.Elements, ns.Modules
 local say, isSecret, safe, describeArg = ns.say, ns.isSecret, ns.safe, ns.describeArg
-local Spells, TO, CS = ns.Spells, ns.Totems, ns.CastStates
+local Spells, TO, CS, PR = ns.Spells, ns.Totems, ns.CastStates, ns.Pressed
 
 local TR = { name = "tremor" }
 ns.Tremor = TR
@@ -30,7 +30,7 @@ local def = { key = KEY, spellKey = "tremor", icon = 136108, school = "earth", d
 	defaults = { on = false, idleAlpha = 0, idleWhen = "nowarning", tremorTarget = true, tremorPlates = true,
 		tremorFeared = false,
 		active = { pop = true, glow = true, text = true, sound = "none" },
-		mana = { on = true } },
+		mana = { on = true }, pressed = { use = "global" } },
 	ranges = {},
 	-- Its page's Idle: value, name, sentence, tip
 	idleChoices = {
@@ -42,6 +42,7 @@ local def = { key = KEY, spellKey = "tremor", icon = 136108, school = "earth", d
 for name, v in pairs(W.WORD.defaults) do def.defaults[name] = type(v) == "table" and CopyTable(v) or v end
 for name, r in pairs(W.WORD.ranges) do def.ranges[name] = r end
 def.choices.wordPos = W.WORD.choices.wordPos
+def.choices.pressed = { use = PR.USES }
 def.spell = Spells.name(def.spellKey)
 def.icon = Spells.icon(def.spellKey) or def.icon
 
@@ -55,6 +56,7 @@ f.word:Hide()
 f.stack()
 def.frame = f
 CS.watch(KEY, { frame = f, power = true, spells = function() return def.spellID end })
+PR.watch(KEY, { frame = f, keys = { [def.spellKey] = true } })
 
 E.register(KEY, { frame = f, label = def.spell, defaults = def.defaults, ranges = def.ranges,
 	choices = def.choices,
@@ -471,7 +473,7 @@ local PREVIEW = {
 	uptime = true,
 	typical = "idle", warning = "warn",
 	states = { { "warn", "Warning" }, { "down", "Tremor down" }, { "idle", "Not down, no warning" },
-		{ "power", CS.STATES.power.name } },
+		{ "power", CS.STATES.power.name }, { "pressed", "Pressed" } },
 	pop = function(ic, st) if st == "warn" and own("active", "pop") then ic:Pop("ready") end end,
 	render = function(ic, st, kit)
 		kit.reset(ic, def.iconID or def.icon)
@@ -487,6 +489,7 @@ local PREVIEW = {
 		styleWord(ic.word, ic)
 		ic.word:Hide()
 		if st == "power" then return CS.paint(ic, KEY, false, CS.on(KEY, "power")) end
+		if st == "pressed" then return PR.preview(ic, KEY, true) end
 		if st == "warn" then
 			ic:SetGlowShown(own("active", "glow"))
 			ic.word:SetShown(own("active", "text") and true or false)

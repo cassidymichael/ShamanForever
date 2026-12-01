@@ -17,7 +17,7 @@ PREVIEW = {
 	stage = true, heroH = 210, uptime = true,
 	states = { { "idle", "Totem not down" }, { "down", "Totems down" }, { "expiring", "Expiring" },
 		{ "killed", "Killed early" }, { "range", "Out of range" }, { "offpick", "Different totem down" },
-		{ "picking", "Picking" }, { "mana", ns.CLASS.power.name } },
+		{ "picking", "Picking" }, { "mana", ns.CLASS.power.name }, { "pressed", "Pressed" } },
 	-- Only what the mode can't show is left out: a state switched off draws as the bar would
 	stateShown = function(st)
 		local mode = ns.TotemBar.cfg().mode
@@ -54,7 +54,7 @@ PREVIEW = {
 			ic.icon = ic.tex
 			ic.bg = ic:CreateTexture(nil, "BACKGROUND")
 			ic.bg:SetAllPoints()
-			ic.killed = ns.Effects.endFlash(bar, ic, "totembar", ic)
+			ic.killed = ns.Effects.endFlash(bar, ic, "totembar", ic, 8)
 			-- As the bar's slot: the border's art and a theme's ring over the mark
 			ic.art = CreateFrame("Frame", nil, ic)
 			ic.art:SetAllPoints()
@@ -215,6 +215,8 @@ PREVIEW = {
 					end
 				end
 				TB.paintLow(ic, st == "mana" and i == 1 and TB.feat("cast") and c.mana.on == true)
+				ns.Pressed.paint(ic, ic.tex, ns.Style.get("totembar", "pressed"), st == "pressed" and i == 1
+					and TB.pressedOn(), ic:GetFrameLevel() + TB.LAYER.pressed - TB.LAYER.look)
 				if st == "offpick" and i == 1 then
 					local other
 					for _, id in ipairs(TB.known(el)) do
@@ -625,6 +627,10 @@ local function build(p)
 	K.globalRow(p, ns.CLASS.power.on, "While you can't pay for a slot's pick. In Global's style.",
 		function() return c().mana.on end, function(v) c().mana.on = v; changed() end, "power")
 	p.gate = TB.barOn
+	K.pressedChoice(p, function()
+		own("pressed", { field = "use" })
+		return function() return c().pressed.use end, function(v) c().pressed.use = v; changed() end
+	end, "Lights a totem, Call or Recall while you hold down the key or mouse button that casts it.")
 
 	local function over() return c().expire.over end
 	local function overRows()
@@ -729,6 +735,7 @@ local function build(p)
 	K.borderRows(p, "totembar", changed, nil, free("border"))
 	K.glowBlock(p, "totembar")
 	K.popBlock(p, "totembar", "expired")
+	K.pressedStyleBlock(p, "totembar", changed)
 	if K.barFramed("totembar") then
 		p:header("Art frame style")
 		K.frameRows(p, "totembar", "groupframe", changed, { spacing = {

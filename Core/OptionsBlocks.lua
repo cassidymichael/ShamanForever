@@ -522,6 +522,56 @@ local function castStyleBlock(p, owner, state, cover)
 	if owner == nil then ownLine(p, part) end
 end
 
+-- Pressed (_Pressed): its style; on Global, its own switch first
+local function pressedStyleBlock(p, owner, after)
+	after = after or relayout
+	local PR = ns.Pressed
+	p:header("Pressed style")
+	p:anchor("pressed")
+	local r = styleRows(p, owner, "pressed", after)
+	if owner == nil then
+		p:text("Lights an icon while you hold down the key or mouse button that casts its spell. "
+			.. ownersText("Elements", "pressed"))
+		p:owns({ general = "pressed.on", changed = function() return not PR.globalOn() end,
+			reset = function() PR.setGlobalOn(true) end, after = after })
+		p:checkbox("Show when pressed", "Elements and the totem bar set to \"Same as Global\" follow this.",
+			PR.globalOn, function(v) PR.setGlobalOn(v); after() end)
+	else followRow(p, owner, "pressed", after) end
+	local own = showWhen(r.own)
+	local f = p:row(52)
+	p:label(f, "Preview")
+	local sync = previewTiles(f, owner, LABEL_W + 24, function() return false end)
+	p:add(f, 52, own, function()
+		for _, t in ipairs(sync()) do t:pressed(r.style()) end
+	end)
+	local look = choiceRows(p, r, "pressed", "look", "Show as", nil, own)
+	local function uses(field) return showWhen(function() return ns.StyleArt.uses(look(), field) end, own) end
+	p:color("Colour", nil, r.get("color"), r.set("color"), uses("color"), true)
+	styleSlider(p, "pressed", "strength", "Strength", nil, pct, r.get("strength"), r.set("strength"), uses("strength"))
+	styleSlider(p, "pressed", "size", "Thickness", "In screen pixels.", px, r.get("size"), r.set("size"), uses("size"))
+	if owner == nil then ownLine(p, "pressed") end
+end
+
+-- Pressed's choice for an element or a bar: bind() registers its use in the block and returns its get and set;
+-- tip, the dropdown's
+local USE_ON = { { "global", "Same as Global (on)" }, { "on", "On" }, { "off", "Off" } }
+local USE_OFF = { { "global", "Same as Global (off)" }, { "on", "On" }, { "off", "Off" } }
+local function pressedChoice(p, bind, tip)
+	local PR = ns.Pressed
+	p:header("Pressed")
+	local get, set = bind()
+	local row = p:dropdown("Show when pressed", tip, function() return PR.globalOn() and USE_ON or USE_OFF end,
+		get, set, nil, 190)
+	local go = Page.goLink(row, "Style", function() p:goTo("pressed") end)
+	go:SetPoint("LEFT", row.dropdown, "RIGHT", 10, 0)
+	local item = p.items[#p.items]
+	local refresh = item.refresh
+	item.refresh = function()
+		refresh()
+		go:SetShown(PR.useOn(get()) and p.anchors ~= nil and p.anchors.pressed ~= nil)
+	end
+end
+
 local function fontChoices(fonts)
 	local out = {}
 	for _, f in ipairs(fonts) do
@@ -708,7 +758,7 @@ K.globalRow, K.ownersText, K.ownLine, K.borderRows = globalRow, ownersText, ownL
 K.rangeSlider, K.styleSlider = rangeSlider, styleSlider
 K.frameRows, K.barFramed = frameRows, barFramed
 K.timerSettings, K.gcdBlock, K.glowBlock, K.popBlock = timerSettings, gcdBlock, glowBlock, popBlock
-K.castStyleBlock = castStyleBlock
+K.castStyleBlock, K.pressedStyleBlock, K.pressedChoice = castStyleBlock, pressedStyleBlock, pressedChoice
 K.textBlock, K.barRows, K.barBlock = textBlock, barRows, barBlock
 
 -- Element blocks
@@ -926,6 +976,7 @@ local function styleBlocks(p, key, timers)
 	for _, state in ipairs(CS.ORDER) do
 		if CS.has(key, state) then castStyleBlock(p, key, state, CS.covered(key)) end
 	end
+	if ns.Pressed.has(key) then pressedStyleBlock(p, key) end
 	p:header("Art frame style")
 	K.frameRows(p, key, "frame", relayout)
 end
@@ -1272,7 +1323,8 @@ local function noneLeftBlock(p, def)
 end
 
 -- Cast states: each the element has, its switch with a link to its style (_CastStates); extras[state]():
--- rows of its own in a run under the switch, above the notes of an element drawn over Blizzard's button
+-- rows of its own in a run under the switch, above the notes of an element drawn over Blizzard's button;
+-- then Pressed's choice, where it has it
 local function castBlocks(p, key, extras)
 	local CS = ns.CastStates
 	for _, state in ipairs(CS.ORDER) do
@@ -1296,6 +1348,10 @@ local function castBlocks(p, key, extras)
 			if cover and cover.note then p:text(cover.note) end
 			if cover then p:text("Turned on in combat, it waits until combat ends.", ns.inCombat) end
 		end
+	end
+	if ns.Pressed.has(key) then
+		pressedChoice(p, function() return eopt(p, key, "pressed", "use") end,
+			"Lights the icon while you hold down the key or mouse button that casts its spell.")
 	end
 end
 

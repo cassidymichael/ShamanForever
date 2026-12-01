@@ -5,7 +5,7 @@ local W = ns.Widgets
 local E, G, MOD = ns.Elements, ns.Groups, ns.Modules
 local P = ns.Profiles
 local say, safe, describeArg = ns.say, ns.safe, ns.describeArg
-local Spells, CD, CS = ns.Spells, ns.Cooldowns, ns.CastStates
+local Spells, CD, CS, PR = ns.Spells, ns.Cooldowns, ns.CastStates, ns.Pressed
 
 local SK = { name = "shock" }
 ns.Shock = SK
@@ -32,12 +32,12 @@ E.register("shock", { frame = shock, label = "Shocks", paint = function(t) t:Set
 	defaults = { idleWhen = "never", idleAlpha = 0.3,
 		track = "earth",
 		manaSpell = "tracked",   -- tracked | earth | flame | frost
-		mana = { on = true }, range = { on = true },
+		mana = { on = true }, range = { on = true }, pressed = { use = "global" },
 		-- side: above or below in a row group, right or left in a column; size: of the icon's
 		marks = { frost = true, flame = true, side = "above", size = 0.44, gap = 2 },
 		ready = { pop = true, glow = false, sound = "none" }, idleKeep = { ready = false, marks = false } },
 	ranges = { marks = { size = { 0.3, 0.5, 0.02 }, gap = { 0, 500, 1, soft = { 0, 20 } } } },
-	choices = { marks = { side = { "above", "below" } } },
+	choices = { marks = { side = { "above", "below" } }, pressed = { use = PR.USES } },
 	def = { key = "shock", idleChoices = CD.IDLE_CHOICES, idleKeep = {
 		{ "ready", "Ready glow", "Only while its glow is on." },
 		{ "marks", "Icons for Frost and Flame Shock on target" } } },
@@ -48,6 +48,7 @@ local idleDef = { key = "shock", frame = shock }
 
 CS.watch("shock", { frame = shock, power = true, range = true,
 	spells = function() return manaSpellID, shockSpellID end })
+PR.watch("shock", { frame = shock, keys = { earthShock = true, flameShock = true, frostShock = true } })
 
 local function refreshCooldown(inEvent)
 	if not E.inUse("shock") then
@@ -347,7 +348,7 @@ local function previewMarks(ic)
 		local on = previewOn(ic, m)
 		f:SetShown(on)
 		if on then
-			f:SetFrameLevel(ic:GetFrameLevel() + 6)
+			f:SetFrameLevel(ic:GetFrameLevel() + 7)
 			anchorMark(f, i, ic, where, out, o)
 			fitMark(x, f, size)
 			x.tex:SetTexture(SHOCK_ICON[m.key])
@@ -454,7 +455,7 @@ local PREVIEW = {
 	standIn = function(ic) ic.marksOnHUD = true end,
 	reach = function(ic) return previewReach(ic) end,
 	states = { { "ready", "Ready" }, { "cd", "Cooldown" }, { "mana", CS.STATES.power.name },
-		{ "range", CS.STATES.range.name }, { "both", "Both" } },
+		{ "range", CS.STATES.range.name }, { "both", "Both" }, { "pressed", "Pressed" } },
 	pop = function(ic, st)
 		if st == "ready" and own("ready", "pop") then ic:Pop() end
 	end,
@@ -464,6 +465,7 @@ local PREVIEW = {
 		if st == "cd" then kit.frozen(ic.cdT, 0.4, 6) end
 		CS.paint(ic, "shock", (st == "range" or st == "both") and CS.on("shock", "range"),
 			(st == "mana" or st == "both") and CS.on("shock", "power"))
+		PR.preview(ic, "shock", st == "pressed")
 		previewMarks(ic)
 	end,
 	idles = function(st, when) return (st == "cd") == (when == "oncd") end,

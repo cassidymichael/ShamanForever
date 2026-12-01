@@ -5,7 +5,7 @@ local P = ns.Profiles
 local W = ns.Widgets
 local E, MOD = ns.Elements, ns.Modules
 local say, isSecret = ns.say, ns.isSecret
-local Spells, CS = ns.Spells, ns.CastStates
+local Spells, CS, PR = ns.Spells, ns.CastStates, ns.Pressed
 local own = E.settingsOf("imbue")
 
 local IM = { name = "imbue" }
@@ -28,8 +28,9 @@ E.register("imbue", { frame = imbue, label = "Weapon Imbue",
 		showUnderMins = 5,   -- time left shows under this (0: never)
 		warn = { grey = true, ring = true, fade = true, glow = true, pop = true, sound = "none" },
 		expire = { glow = false },   -- while running low (under showUnderMins)
-		mana = { on = true } },
+		mana = { on = true }, pressed = { use = "global" } },
 	ranges = { showUnderMins = { 0, 30, 1 } },
+	choices = { pressed = { use = PR.USES } },
 	styles = { uptime = { text = true, textSize = 16, textColor = { 1, 1, 1, 1 }, textPos = "center", swipe = false,
 		bar = false } },
 	def = { key = "imbue", idleChoices = IDLE_CHOICES },
@@ -133,6 +134,9 @@ CS.watch("imbue", { frame = imbue, power = true, spells = function()
 	local key = imbueState.key or preferredKey()
 	return IMBUES[key] and Spells.known(key) or nil
 end })
+
+PR.watch("imbue", { frame = imbue, keys = { rockbiter = true, flametongue = true, frostbrand = true,
+	windfury = true } })
 
 -- quiet: nothing can be cast now, so a missing imbue shows grey without the warning
 local function warn(field) return own("warn", field) end
@@ -288,7 +292,7 @@ local PREVIEW = {
 	uptime = true,
 	typical = "fine", warning = "missing",
 	states = { { "missing", "No imbue" }, { "low", "Running low" }, { "fine", "Plenty left" },
-		{ "power", CS.STATES.power.name } },
+		{ "power", CS.STATES.power.name }, { "pressed", "Pressed" } },
 	pop = function(ic, st) if st == "missing" and warn("pop") then ic:Pop("lost") end end,
 	render = function(ic, st, kit)
 		if st == "missing" then
@@ -297,6 +301,9 @@ local PREVIEW = {
 		elseif st == "power" then
 			kit.reset(ic, imbueIcon)
 			CS.paint(ic, "imbue", false, CS.on("imbue", "power"))
+		elseif st == "pressed" then
+			kit.reset(ic, imbueIcon)
+			PR.preview(ic, "imbue", true)
 		else
 			kit.reset(ic, imbueIcon)
 			local shows = own("showUnderMins") > 0

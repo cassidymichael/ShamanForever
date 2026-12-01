@@ -4,7 +4,8 @@
 local _, ns = ...
 
 -- Cooldowns
--- Totem slots: 1 fire, 2 earth, 3 water, 4 air. power, range: its cast states (_CastStates)
+-- Totem slots: 1 fire, 2 earth, 3 water, 4 air. power, range: its cast states (_CastStates); pressed: lit while
+-- its key is held (_Pressed), every cooldown's but Reincarnation's
 -- With a cooldown and time left: the cooldown has the swipe; time left as a bar
 local ONE_SWIPE = { uptime = {
 	swipe = "The cooldown has the swipe; time left shows as text or a bar." } }
@@ -70,7 +71,7 @@ ns.CLASS.cooldowns = {
 	{ key = "reincarnation", spellKey = "reincarnation", icon = 136080, school = "spirit",
 		blurb = "Cooldown, and your Ankhs when they run low.",
 		styles = { gcd = { show = false } },   -- never needs the sweep
-		reagent = 17030, noReadyPop = true, cd = 3600,
+		reagent = 17030, noReadyPop = true, cd = 3600, pressed = false,
 		defaults = { idleAlpha = 0, idleWhen = "offcd" }, experimental = "Reincarnation" },
 	-- Racials (race IDs: Orc 2, Dwarf 3, Tauren 6, Troll 8, Windshaper Skyborne 96)
 	auraBuff({ key = "bloodfury", spellKey = "bloodFury", icon = 135726, race = { 2 }, auraState = { length = 15 },
@@ -93,6 +94,10 @@ ns.CLASS.cooldowns = {
 		blurb = "Cooldown.", readyGlow = true, cd = 120, experimental = "Skysight" },
 }
 
+for _, row in ipairs(ns.CLASS.cooldowns) do
+	if row.pressed == nil then row.pressed = true end
+end
+
 -- Buffs: time left as text in the middle; a proc's as a swipe
 local PROC_SWIPE = { uptime = { text = false, swipe = true, swipeAlpha = 0.5, swipeReverse = false, bar = false } }
 local TEXT_TIMER = { uptime = { text = true, textSize = 14, textColor = { 1, 1, 1, 1 },
@@ -102,6 +107,7 @@ local TEXT_TIMER = { uptime = { text = true, textSize = 14, textColor = { 1, 1, 
 local function ownBuff(row)
 	row.proc, row.noPop, row.noGlow, row.engineExpire = true, true, true, true
 	row.auraKey, row.filter, row.castUnder, row.ownSpell = row.spellKey, "HELPFUL|PLAYER", true, true
+	row.pressed = true
 	return row
 end
 ns.CLASS.buffs = {
@@ -131,7 +137,7 @@ ns.CLASS.buffs = {
 -- aura on you can't be filtered by spell ID.
 local function cure(key, spellKey, icon, dispel, what, state, experimental)
 	table.insert(ns.CLASS.buffs, { key = key, spellKey = spellKey, icon = icon, school = "water", power = true,
-		proc = true, filter = "HARMFUL", ownIcon = true,
+		pressed = true, proc = true, filter = "HARMFUL", ownIcon = true,
 		candidates = function() return { includeDispelTypes = { [dispel] = true } } end,
 		blurb = "Shows while a " .. what .. " is on you.", procHeader = state, upLabel = state,
 		idleLabel = "Not " .. state:lower(),
