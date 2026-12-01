@@ -29,7 +29,7 @@ jobs:
             grep -q '^- ' <<< "$unreleased" \
               || { echo "CHANGELOG.md has no '## Unreleased' section with entries" >&2; exit 1; }
             printf '## %s (test build)\n\n%s\n\n%s\n' "$version" \
-              "A test build of the next version. To go back, switch ShamanForever to release (stable) versions in your addon app." \
+              "A test build of the next version. To get it, switch ShamanForever to beta versions in your addon app. To go back, switch it to release (stable) versions." \
               "$unreleased" > RELEASE_NOTES.md
           else
             echo "Not a release (vX.Y.Z) or beta (vX.Y.Z-beta.N) tag: $GITHUB_REF_NAME" >&2
@@ -45,12 +45,11 @@ jobs:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           # WoWInterface has no Forever category, so the addon isn't published there.
           WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-      # Posts the notes to Discord's #announcements: release tags only, pings off. A failed post only warns.
+      # Posts the notes to Discord's #announcements, pings off. A failed post only warns.
       - name: Announce on Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Beta: not announced"; exit 0; }
           release="https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"
           # The notes without their heading (the title has it) or the "Earlier versions" line
           notes=$(sed -e '1d' -e '/^Earlier versions: /d' RELEASE_NOTES.md | sed '/./,$!d')
