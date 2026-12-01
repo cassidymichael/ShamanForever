@@ -8,9 +8,6 @@ ns.Profiles = P
 local ACCOUNT_DEFAULTS = {
 	locked = true,
 	keepOptionsOpen = false,
-	successorSeen = false,
-	-- The note says the import is here: shown again to those who dismissed the one before it
-	importNoteDismissed = false,
 	foldedBlocks = {},
 	profiles = {},
 	chars = {},
@@ -128,7 +125,8 @@ local RETIRED = {
 	root = { "glowColor", "glowSpeed", "glowLow", "glowWidth", "glowSize", "popMotion", "popSize", "popSpeed",
 		"popFlash", "popRing", "popStar", "popTint" },
 	-- Account keys no longer used
-	account = { "minimalArt", "settingsVersion", "testMode", "hideIssueReporter", "issueReporterPos" },
+	account = { "minimalArt", "settingsVersion", "testMode", "hideIssueReporter", "issueReporterPos",
+		"successorSeen" },
 	-- Fold keys of pages that no longer fold, and of blocks that were renamed (a page's key, then its title)
 	folds = { "^layout:", ":Frame style$", ":Group frame style$", "^styles:Border look$", "^styles:Element frame$",
 		"^styles:Group frame$", "^totembar:Totems$", "^totembar:Not your pick$", "^purge:Track$",

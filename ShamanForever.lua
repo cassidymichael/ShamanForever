@@ -1244,7 +1244,6 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
 		end
 		ns.try("spell self-check", Spells.selfCheck)
 		ns.applyMinimapButton()
-		ns.Options.showSuccessorOnce()
 		if ns.testBuild() then
 			ns.say("you are using a test build (%s). Type /sf and look at Home to see what is new in it and where "
 				.. "to send bugs and feedback.", ns.testBuild())

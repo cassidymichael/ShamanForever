@@ -107,16 +107,27 @@ local function addonVersion()
 	return getMeta and getMeta(ADDON, "Version") or "?"
 end
 
--- InterHUD, the successor addon: a parchment note on Home (dismissable) and About
+-- InterHUD, the successor addon: a parchment note on Home and About
 local INTERHUD_URL = "https://www.curseforge.com/wow/addons/interhud"
 local SUCCESSOR_TITLE = "Meet InterHUD, ShamanForever's successor"
-local SUCCESSOR = "It works for every class, has more features and is more powerful, though for now a bit harder to "
-	.. "use. It isn't at feature parity with ShamanForever yet, but you can bring your setup over: on ShamanForever's "
-	.. "Profiles page, press \"Export\" and copy the text, then paste it into InterHUD's Profiles & sharing page, on "
-	.. "its Import tab. Not everything carries over yet, so check the result and adjust anything that's missing."
+local SUCCESSOR = "InterHUD works for every class, has more features, and is more flexible and powerful overall."
+local BRING_TITLE = "Bring your setup with you"
+local BRING = "InterHUD is still in beta, but it already has all of ShamanForever's key features. You don't need to "
+	.. "set things up again: press \"Export\" on ShamanForever's Profiles page, then paste the text into InterHUD's "
+	.. "Import tab. InterHUD recognises a ShamanForever export."
+local MISSING_TITLE = "What ShamanForever has that InterHUD doesn't yet"
+local MISSING = {
+	"Some minor things, like the \"art frame\" style I tinkered with. I will redesign it and bring it to InterHUD "
+		.. "eventually, but not yet.",
+	"The Tremor Totem warning based on nearby monster names. It doesn't work in dungeons in modern WoW anyway.",
+	"The main thing: simplicity of use. InterHUD is built for configurability and creativity. A simple layer of "
+		.. "pre-made HUDs on top is being designed, but it isn't finished yet.",
+}
 local INK, INK_TITLE, INK_LINK = { 0.29, 0.17, 0.02 }, { 0.16, 0.09, 0 }, { 0.48, 0.23, 0 }
 local PAD, CREST = 22, 64
-local function successor(p, dismissable)
+local detailsOpen = false
+-- On Home everything under the link starts folded
+local function successor(p, folds)
 	local f = CreateFrame("Frame", nil, p.content, "BackdropTemplate")
 	f:SetBackdrop(W.BACKDROP)
 	f:SetBackdropColor(0, 0, 0, 0)
@@ -137,52 +148,87 @@ local function successor(p, dismissable)
 	crest:SetSize(CREST, CREST)
 	crest:SetPoint("TOPLEFT", PAD, -PAD + 4)
 	crest:SetTexture(ART .. "InterHUD-Crest.png")
-	local title = f:CreateFontString(nil, "OVERLAY", "QuestTitleFont")
-	title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 14, -4)
-	title:SetJustifyH("LEFT")
-	title:SetShadowOffset(0, 0)
-	title:SetTextColor(unpack(INK_TITLE))
-	title:SetText(SUCCESSOR_TITLE)
-	local text = f:CreateFontString(nil, "OVERLAY", "QuestFont")
-	text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
-	text:SetJustifyH("LEFT")
-	text:SetSpacing(3)
-	text:SetShadowOffset(0, 0)
-	text:SetTextColor(unpack(INK))
-	text:SetText(SUCCESSOR)
-	local getIt = f:CreateFontString(nil, "OVERLAY", "QuestFont")
-	getIt:SetShadowOffset(0, 0)
-	getIt:SetTextColor(unpack(INK_TITLE))
-	getIt:SetText("On CurseForge:")
+	local X0 = PAD + CREST + 14
+	local function ink(font, color, str, parent)
+		local t = (parent or f):CreateFontString(nil, "OVERLAY", font)
+		t:SetJustifyH("LEFT")
+		t:SetSpacing(3)
+		t:SetShadowOffset(0, 0)
+		t:SetTextColor(unpack(color))
+		t:SetText(str)
+		return t
+	end
+	local function rule()
+		local t = f:CreateTexture(nil, "ARTWORK")
+		t:SetColorTexture(0.33, 0.20, 0.07, 0.35)
+		return t
+	end
+	-- Rows down the card: { thing, x, gap above, fixed height, shown }
+	local rows = {}
+	local function put(thing, x, gap, height, shown) table.insert(rows, { thing, x, gap, height, shown }) end
+	local title = ink("GameFontNormalHuge", INK_TITLE, SUCCESSOR_TITLE)
+	local getIt = ink("QuestFont", INK_TITLE, "On CurseForge:")
 	local box = Page.copyBox(f, INTERHUD_URL, 390)
-	getIt:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -12)
 	box:SetPoint("LEFT", getIt, "RIGHT", 12, 0)
-	if dismissable then
-		local close = CreateFrame("Button", nil, f)
-		close:SetSize(18, 18)
-		close:SetPoint("TOPRIGHT", -10, -10)
-		close.x = close:CreateTexture(nil, "OVERLAY")
-		close.x:SetAllPoints()
-		close.x:SetTexture(ART .. "Close")
-		close.x:SetVertexColor(unpack(INK_LINK))
-		close:SetScript("OnEnter", function() close.x:SetVertexColor(unpack(INK_TITLE)) end)
-		close:SetScript("OnLeave", function() close.x:SetVertexColor(unpack(INK_LINK)) end)
-		close:SetScript("OnClick", function()
-			acct().importNoteDismissed = true
+	put(title, X0, PAD + 4)
+	put(ink("QuestFont", INK, SUCCESSOR), X0, 8)
+	put(getIt, X0, 12, 22)
+	-- Below the crest the card's full width is used
+	local below = PAD + CREST
+	local function open() return not folds or detailsOpen end
+	local fold
+	if folds then
+		fold = CreateFrame("Button", nil, f)
+		fold.sign = fold:CreateTexture(nil, "ARTWORK")
+		fold.sign:SetSize(20, 20)
+		fold.sign:SetPoint("LEFT")
+		fold.text = ink("GameFontNormalLarge", INK_LINK, "", fold)
+		fold.text:SetPoint("LEFT", fold.sign, "RIGHT", 8, 0)
+		fold:SetScript("OnEnter", function() fold.text:SetTextColor(unpack(INK_TITLE)) end)
+		fold:SetScript("OnLeave", function() fold.text:SetTextColor(unpack(INK_LINK)) end)
+		fold:SetScript("OnClick", function()
+			detailsOpen = not detailsOpen
 			OP.refresh()
 		end)
-		setTip(close, "Dismiss")
+		put(fold, PAD + 2, 12, 24)
+	end
+	put(rule(), PAD + 2, 12, 1, open)
+	put(ink("QuestFont", INK_TITLE, BRING_TITLE), PAD + 2, 12, nil, open)
+	put(ink("QuestFont", INK, BRING), PAD + 2, 4, nil, open)
+	put(rule(), PAD + 2, 12, 1, open)
+	put(ink("QuestFont", INK_TITLE, MISSING_TITLE), PAD + 2, 12, nil, open)
+	for i, str in ipairs(MISSING) do
+		local t = ink("QuestFont", INK, str)
+		t.dot = ink("QuestFont", INK_TITLE, "•")
+		t.dot:SetPoint("TOPRIGHT", t, "TOPLEFT", -6, 0)
+		put(t, PAD + 16, i == 1 and 6 or 7, nil, open)
 	end
 	local h = 160
-	local shown = dismissable and function() return not acct().importNoteDismissed end or nil
-	return p:add(f, function() return h + 10 end, shown, function()
+	return p:add(f, function() return h + 10 end, nil, function()
 		local w = p:width()
-		local inner = w - PAD * 2 - CREST - 14 - (dismissable and 24 or 0)
-		title:SetWidth(inner)
-		text:SetWidth(inner)
-		box:SetWidth(math.min(390, inner - getIt:GetStringWidth() - 12))
-		h = PAD + 4 + title:GetStringHeight() + 8 + text:GetStringHeight() + 12 + 24 + PAD
-		h = math.max(h, CREST + PAD * 2)
+		local right = w - PAD
+		if fold then
+			fold.text:SetText(detailsOpen and "Hide the details" or "Show more about InterHUD")
+			fold.sign:SetTexture("Interface\\Buttons\\UI-" .. (detailsOpen and "Minus" or "Plus") .. "Button-Up")
+		end
+		local y = 0
+		for _, row in ipairs(rows) do
+			local thing, x, gap, height, on = row[1], row[2], row[3], row[4], row[5]
+			local show = not on or on()
+			thing:SetShown(show)
+			if thing.dot then thing.dot:SetShown(show) end
+			if show then
+				y = y + gap
+				if x < X0 then y = math.max(y, below) end
+				thing:ClearAllPoints()
+				thing:SetPoint("TOPLEFT", f, "TOPLEFT", x, -y)
+				if thing ~= getIt then thing:SetWidth(right - x) end
+				if height and thing ~= getIt then thing:SetHeight(height) end
+				y = y + (height or thing:GetStringHeight())
+			end
+		end
+		box:SetWidth(math.min(390, right - X0 - getIt:GetStringWidth() - 12))
+		h = math.max(y + PAD, CREST + PAD * 2)
 		f:SetSize(w, h)
 		-- The parchment cropped to the card's shape, never stretched
 		local r = h / w
@@ -215,7 +261,7 @@ local function buildHome(p)
 	p:pin(ns.OptionsArt.buildIntro(win, addonVersion()))
 	testBuild(p)
 	successor(p, true)
-	p:add(p:row(8), 8, function() return not acct().importNoteDismissed end)
+	p:add(p:row(8), 8)
 	p:bigButtons({
 		{ "Interface\\Icons\\INV_Misc_Key_03", lockText, lockSub, toggleLock },
 		{ "Interface\\Icons\\Spell_Nature_Invisibilty", function() return "Groups & Layout" end,
