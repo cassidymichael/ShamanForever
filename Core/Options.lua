@@ -257,8 +257,26 @@ local function testBuild(p)
 	p:add(p:row(12), 12)
 end
 
+local function aboutCard(p)
+	local f = CreateFrame("Frame", nil, p.content, "BackdropTemplate")
+	f:SetHeight(78)
+	panelBackdrop(f, 0.55, 0.42, 0.22)
+	f.logo = f:CreateTexture(nil, "ARTWORK")
+	f.logo:SetSize(64, 64)
+	f.logo:SetPoint("LEFT", 10, 0)
+	f.logo:SetTexture(ART .. "Logo-Icon")
+	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+	f.title:SetPoint("TOPLEFT", f.logo, "TOPRIGHT", 14, -8)
+	f.title:SetText(ns.NAME)
+	f.sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	f.sub:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -6)
+	f.sub:SetTextColor(0.80, 0.74, 0.66)
+	return p:add(f, 84, nil, function() f.sub:SetText("Version " .. addonVersion() .. ". " .. ns.CLASS.blurb) end)
+end
+
 local function buildHome(p)
-	p:pin(ns.OptionsArt.buildIntro(win, addonVersion()))
+	p:add(p:row(6), 6)
+	aboutCard(p)
 	testBuild(p)
 	successor(p, true)
 	p:add(p:row(8), 8)
@@ -422,23 +440,6 @@ local LINKS = {
 }
 OP.LINKS = LINKS
 local function link(p, label, url, site) p:copyField(label, url, LINKS[site][1], LINKS[site][2]) end
-
-local function aboutCard(p)
-	local f = CreateFrame("Frame", nil, p.content, "BackdropTemplate")
-	f:SetHeight(78)
-	panelBackdrop(f, 0.55, 0.42, 0.22)
-	f.logo = f:CreateTexture(nil, "ARTWORK")
-	f.logo:SetSize(64, 64)
-	f.logo:SetPoint("LEFT", 10, 0)
-	f.logo:SetTexture(ART .. "Logo-Icon")
-	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-	f.title:SetPoint("TOPLEFT", f.logo, "TOPRIGHT", 14, -8)
-	f.title:SetText(ns.NAME)
-	f.sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	f.sub:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -6)
-	f.sub:SetTextColor(0.80, 0.74, 0.66)
-	return p:add(f, 84, nil, function() f.sub:SetText("Version " .. addonVersion() .. ". " .. ns.CLASS.blurb) end)
-end
 
 local function buildAbout(p)
 	p:add(p:row(6), 6)

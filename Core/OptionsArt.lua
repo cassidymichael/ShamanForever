@@ -665,40 +665,6 @@ function OA.setPreview(key, state)
 	return false
 end
 
-function OA.buildIntro(parent, version)
-	local h = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-	h:SetHeight(OA.HERO_H - 14)
-	h:SetBackdrop(W.BACKDROP)
-	h:SetBackdropColor(OA.PANEL[1], OA.PANEL[2], OA.PANEL[3], 1)
-	h:SetBackdropBorderColor(0.36, 0.28, 0.17, 1)
-	h.banner = h:CreateTexture(nil, "BACKGROUND", nil, 1)
-	h.banner:SetTexture(ART .. OA.SCHOOL[ns.THEME.fallback].banner)
-	h.banner:SetPoint("TOPLEFT", 1, -1)
-	h.banner:SetPoint("BOTTOMRIGHT", -1, 1)
-	h.shade = h:CreateTexture(nil, "BACKGROUND", nil, 2)
-	h.shade:SetPoint("TOPLEFT", 1, -1)
-	h.shade:SetPoint("BOTTOMLEFT", 1, 1)
-	h.shade:SetWidth(420)
-	h.shade:SetColorTexture(1, 1, 1, 1)
-	pcall(h.shade.SetGradient, h.shade, "HORIZONTAL", CreateColor(0, 0, 0, 0.55), CreateColor(0, 0, 0, 0))
-	OA.addCorners(h)
-	h.title = h:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-	h.title:SetPoint("LEFT", 40, 8)
-	h.title:SetText(ns.NAME)
-	h.title:SetShadowOffset(1, -1)
-	h.version = h:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	h.version:SetPoint("TOPLEFT", h.title, "BOTTOMLEFT", 0, -6)
-	h.version:SetTextColor(0.80, 0.74, 0.66)
-	h.version:SetText("Version " .. (version or "?"))
-	h.version:SetShadowOffset(1, -1)
-	function h:refresh()
-		local w = self:GetWidth()
-		if not w or w <= 0 then w = parent:GetWidth() end
-		self.banner:SetTexCoord(coverCoords(w - 2, OA.HERO_H - 16))
-	end
-	return h
-end
-
 -- Style tiles: an icon wearing a style that isn't saved anywhere, drawn by the HUD's own code.
 
 do
